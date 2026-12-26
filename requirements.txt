@@ -1,0 +1,7 @@
+fastapi
+cryptography>=41
+uvicorn
+httpx
+pg8000>=1.31,<2
+maxminddb>=2.6,<4
+tzfpy[tzdata]>=2,<3

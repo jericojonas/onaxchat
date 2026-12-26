@@ -1,0 +1,21 @@
+OnaxChat's direct runtime dependencies are installed separately and are not
+vendored in this repository. Their declared licenses are:
+
+- FastAPI: MIT
+- cryptography: Apache-2.0 OR BSD-3-Clause
+- Uvicorn: BSD-3-Clause
+- HTTPX: BSD-3-Clause
+- pg8000: BSD-3-Clause
+- maxminddb: Apache-2.0
+- tzfpy: MIT
+- tzdata (installed by the `tzfpy[tzdata]` requirement): Apache-2.0
+
+These licenses are compatible with the project's GNU AGPL-3.0 license. The
+requirements file does not lock exact versions; review upstream license
+metadata again when changing dependency constraints or upgrading packages.
+Package managers also install transitive dependencies, which remain subject to
+their own upstream licenses.
+
+The world map in static/world-map.svg uses Natural Earth data, which is in the
+public domain. The SVG includes its source and public-domain status in its
+title.

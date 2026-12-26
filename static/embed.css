@@ -1,0 +1,7 @@
+.backup-chat-frame { position: fixed; right: 0; bottom: 0; width: 96px; height: 96px; border: 0; z-index: 2147483000; color-scheme: light; background: transparent; }
+.backup-chat-frame.backup-chat-open { width: min(420px, 100vw); height: min(780px, 100dvh); }
+.backup-chat-frame.backup-chat-loading { visibility: hidden; }
+.backup-chat-load-error { position: fixed; right: 16px; bottom: 16px; max-width: 290px; padding: 12px; background: white; color: #983333; border: 1px solid #e6cccc; border-radius: 12px; font: 13px/1.5 system-ui, sans-serif; z-index: 2147483001; }
+@media (max-width: 1023px), (pointer: coarse) {
+  .backup-chat-frame, .backup-chat-load-error { display: none; }
+}

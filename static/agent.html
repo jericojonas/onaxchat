@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace - OnaxChat</title><link rel="icon" type="image/svg+xml" sizes="any" href="/static/favicon.svg"><link rel="stylesheet" href="/static/app.css?v=ai-vault-1"></head>
+<body class="agent-page">
+<div class="global-alerts"><p id="error" class="error" role="alert"></p><p id="sync-error" class="error" role="alert"></p><p id="realtime-status" class="error" role="status">Menghubungkan realtime...</p></div>
+<main id="session-loading" class="login-screen" aria-label="Memeriksa sesi">
+  <section class="login-card">
+    <h1>OnaxChat</h1>
+    <p id="session-status" class="muted" role="status">Memeriksa sesi...</p>
+    <button id="session-retry" class="primary wide" type="button" hidden>Coba lagi</button>
+  </section>
+</main>
+<main id="login" class="login-screen" hidden>
+  <section class="login-card">
+    <span class="wordmark"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.25" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg></span> OnaxChat</span>
+    <p class="eyebrow">WORKSPACE AGEN</p><h1>Selamat datang kembali.</h1>
+    <p class="muted">Masuk untuk menangani percakapan tim Anda.</p>
+    <form id="login-form">
+      <label for="name">Nama agen</label><input id="name" required autocomplete="username">
+      <label for="password">Password</label><input id="password" type="password" required autocomplete="current-password">
+      <button id="login-submit" class="primary wide" type="submit">Masuk ke workspace</button>
+    </form>
+    <p id="login-notice" class="local-notice" role="status"></p>
+  </section>
+</main>
+<div id="dashboard" class="workspace" hidden>
+  <nav class="navigation" aria-label="Navigasi workspace">
+    <span class="brand-mark" role="img" aria-label="OnaxChat" title="OnaxChat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.25" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg></span>
+    <button id="nav-open" class="nav-item selected" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><g class="nav-icon-outline"><path d="M4 4h16v12H9l-5 4z"/></g><path class="nav-icon-solid" d="M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-5 4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/></svg>Chats<span id="count-open" class="nav-count" hidden>0</span></button>
+    <button id="nav-supervise" class="nav-item" type="button" title="Supervise chats" aria-label="Supervise chats"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><g class="nav-icon-outline"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></g><path class="nav-icon-solid" fill-rule="evenodd" d="M1.5 12S5.4 5 12 5s10.5 7 10.5 7-3.9 7-10.5 7S1.5 12 1.5 12Zm10.5-3.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/></svg>Supervise</button>
+    <button id="nav-closed" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><g class="nav-icon-outline"><path d="M4 8h16v12H4zM3 4h18v4H3zm6 9h6"/></g><path class="nav-icon-solid" fill-rule="evenodd" d="M3 4h18v4H3zm1 5h16v11H4zm5 3v2h6v-2z"/></svg>Arsip</button>
+    <button id="nav-team" class="nav-item" aria-label="Team" title="Team"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><g class="nav-icon-outline"><circle cx="9" cy="8" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-15a3 3 0 0 1 0 6m2 9v-3a6 6 0 0 0-3-5"/></g><path class="nav-icon-solid" d="M9 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 9a7 7 0 0 1 7 7H2a7 7 0 0 1 7-7Zm8-9a4 4 0 0 1 0 8 6 6 0 0 0 0-8Zm-.5 9.3A7 7 0 0 1 22 20h-4a9 9 0 0 0-1.5-6.7Z"/></svg>Tim</button>
+    <button id="nav-reports" class="nav-item" aria-label="Reports" title="Reports"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h3v10zm6 0V4h3v16zm6 0V7h3v13z"/></svg>Reports</button>
+    <button id="open-traffic" class="nav-item" type="button" title="Pengunjung website dan undangan chat" aria-label="Pengunjung website" hidden disabled><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Pengunjung website</button>
+    <button id="open-templates" class="nav-item" type="button" title="Template pribadi dan impor" hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Templates</button>
+    <button id="nav-automate" class="nav-item" aria-label="Automate" title="Automate · Canned responses" hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7z"/></svg>Automate</button>
+    <button id="nav-extension" class="nav-item" type="button" aria-label="Extension" title="Extension" hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><g class="nav-icon-outline"><path d="M8 3v5M16 3v5M6 8h12v3a6 6 0 0 1-6 6v4m-3 0h6"/></g><path class="nav-icon-solid" d="M7 2h2v6H7zm8 0h2v6h-2zM5 8h14v3a7 7 0 0 1-6 6.9V20h3v2H8v-2h3v-2.1A7 7 0 0 1 5 11Z"/></svg>Extension</button>
+    <span class="nav-spacer"></span>
+    <button id="nav-settings" class="nav-item" aria-label="Atur" title="Atur" hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.5 2.2a8 8 0 0 1 1.8.8l1.9-1.2 2.8 2.8-1.2 1.9c.4.6.6 1.2.8 1.8l2.2.5v4l-2.2.5a8 8 0 0 1-.8 1.8l1.2 1.9-2.8 2.8-1.9-1.2c-.6.4-1.2.6-1.8.8L14 22h-4l-.5-2.2a8 8 0 0 1-1.8-.8l-1.9 1.2L3 17.4l1.2-1.9a8 8 0 0 1-.8-1.8L1.2 13v-2l2.2-.5a8 8 0 0 1 .8-1.8L3 6.8 5.8 4l1.9 1.2a8 8 0 0 1 1.8-.8z"/><circle cx="12" cy="12" r="3"/></svg>Atur</button>
+    <details id="agent-profile" class="agent-profile">
+      <summary id="profile-toggle" aria-label="Profil dan status agen" title="Profil dan status agen"><span id="agent-avatar" class="avatar small"></span></summary>
+      <div class="profile-menu" aria-label="Akun saya">
+        <header><strong id="agent-name"></strong><span class="profile-environment">Workspace lokal</span></header>
+        <button id="routing" class="routing-button" type="button" aria-pressed="false">Tidak menerima chat</button>
+        <p class="profile-hint">Menerima chat otomatis sesuai grup dan kapasitas; bukan status online.</p>
+        <button id="theme-toggle" class="theme-toggle" type="button" role="switch" aria-checked="true" aria-describedby="theme-description"><span>Dark mode <span class="theme-info" aria-hidden="true" title="Aktif: Dark. Nonaktif: Light. Pilihan disimpan di browser ini.">ⓘ</span></span></button>
+        <p id="theme-description" class="sr-only">Aktif untuk tema Dark, nonaktif untuk Light. Pilihan disimpan di browser ini dan tidak mengubah penerimaan chat.</p>
+        <p id="workspace-notice" class="profile-hint">Lingkungan lokal · Belum terhubung ke bot atau website produksi.</p>
+        <button id="open-notification-settings" type="button">Pengaturan notifikasi</button>
+        <details id="account-details" class="detail-disclosure"><summary>Akses akun saya</summary><p id="my-policy" class="muted"></p></details>
+        <button id="logout" class="profile-logout" type="button">Keluar</button>
+      </div>
+    </details>
+  </nav>
+  <div class="workspace-main">
+    <header class="workspace-header">
+      <h1 id="workspace-title" class="sr-only">Chats</h1>
+      <form id="search-form" role="search"><label class="sr-only" for="search">Cari percakapan</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="search" type="search" maxlength="100" placeholder="Search chats..." autocomplete="off"></form>
+      <details id="accepting-agents" class="accepting-agents">
+        <summary aria-label="Agen online dengan ACC aktif"><span id="accepting-avatars" class="accepting-avatars" aria-hidden="true"></span><span id="accepting-count" role="status">ACC —</span></summary>
+        <div class="accepting-panel">
+          <strong>Agen menerima chat</strong>
+          <p id="accepting-hint" class="muted">Status agen belum dimuat.</p>
+          <ul id="accepting-list" class="accepting-list"></ul>
+        </div>
+      </details>
+    </header>
+    <div id="notification-toast" class="notification-toast" role="status" hidden><span id="notification-text"></span><button id="notification-open" class="text-button">Buka</button><button id="notification-dismiss" class="text-button" aria-label="Tutup pemberitahuan">Tutup</button></div>
+    <div id="conversation-workspace" class="conversation-workspace">
+      <aside class="inbox-panel" aria-label="Daftar percakapan">
+        <div id="chats-heading" class="inbox-heading"><h2 id="inbox-title">Chats</h2>
+        <details id="inbox-filters" class="inbox-filters"><summary aria-label="Filter chats" title="Filter grup, agen, dan status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></summary><div class="inbox-filter-options">
+        <div id="quick-filters" class="segmented" aria-label="Filter cepat">
+          <button id="filter-all" aria-pressed="false">Semua</button>
+          <button id="filter-queued" aria-pressed="false" title="Angka: seluruh chat menunggu agen yang dapat diakses, bukan jumlah hasil filter">Menunggu <span id="count-queued">0</span></button>
+          <button id="filter-mine" class="selected" aria-pressed="true" title="Angka: seluruh chat milik Anda yang dapat diakses, bukan jumlah hasil filter">Saya <span id="count-mine">0</span></button>
+        </div>
+          <label for="brand">Grup</label><select id="brand"><option value="">Semua grup yang diizinkan</option></select>
+          <label for="owner">Agen penanggung jawab</label><select id="owner"><option value="">Semua agen</option><option value="mine" selected>Saya</option></select>
+          <label for="status-filter">Status percakapan</label><select id="status-filter"><option value="">Semua status berjalan</option><option value="queued">Menunggu agen</option><option value="active">Aktif</option><option value="inactive">Inactive</option></select>
+        </div></details></div>
+        <div id="archive-tools" class="archive-tools" hidden>
+          <header class="archive-heading"><h2>Archives</h2><button id="archive-reset" type="button" class="archive-reset" title="Hapus semua filter dan pencarian arsip" aria-label="Reset archive filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></header>
+          <div class="archive-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><label class="sr-only" for="archive-search">Search in archives</label><input id="archive-search" type="search" maxlength="100" placeholder="Search in archives" autocomplete="off"></div>
+          <div class="archive-filter-bar">
+            <details id="archive-add-filter" class="archive-add-filter"><summary><span aria-hidden="true">+</span> Add filter</summary><div class="archive-filter-menu" role="menu" aria-label="Archive filters"><button id="archive-add-date" type="button" role="menuitem">Date</button><button id="archive-add-agent" type="button" role="menuitem">Agent</button><button id="archive-add-group" type="button" role="menuitem">Group</button><button id="archive-add-tag" type="button" role="menuitem">Tag</button><button type="button" role="menuitem" disabled title="Rating belum tersedia: widget lokal belum memiliki penilaian pelanggan.">Rating <span>Belum tersedia</span></button></div></details>
+            <details id="archive-date-filter" class="archive-filter" hidden><summary id="archive-date-label">Date</summary><div class="archive-filter-popup"><h3>Date</h3><label class="sr-only" for="archive-date-preset">Date period</label><select id="archive-date-preset"><option value="">All time</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="last7">Last 7 days</option><option value="last30">Last 30 days</option><option value="lastmonth">Last month</option><option value="month">Current month</option><option value="custom">Custom period</option></select><div id="archive-custom-dates" hidden><label for="archive-date-from">From</label><input id="archive-date-from" type="date"><label for="archive-date-to">To (inclusive)</label><input id="archive-date-to" type="date"><button id="archive-apply-dates" type="button" class="primary">Apply</button></div><p id="archive-date-error" class="error" role="alert"></p><button id="archive-remove-date" type="button" class="archive-remove-filter">Remove filter</button></div></details>
+            <details id="archive-agent-filter" class="archive-filter" hidden><summary id="archive-agent-label">Agent</summary><div class="archive-filter-popup"><h3>Agent</h3><label class="sr-only" for="archive-owner">Filter archives by agent</label><select id="archive-owner"><option value="">All agents</option><option value="mine">Saya</option></select><button id="archive-remove-agent" type="button" class="archive-remove-filter">Remove filter</button></div></details>
+            <details id="archive-group-filter" class="archive-filter" hidden><summary id="archive-group-label">Group</summary><div class="archive-filter-popup"><h3>Group</h3><label class="sr-only" for="archive-group">Filter archives by group</label><select id="archive-group"><option value="">All groups</option></select><button id="archive-remove-group" type="button" class="archive-remove-filter">Remove filter</button></div></details>
+            <details id="archive-tag-filter" class="archive-filter" hidden><summary id="archive-tag-label">Tag</summary><div class="archive-filter-popup"><h3>Tag</h3><label for="archive-tag">Filter by</label><select id="archive-tag"><option value="">All tags</option><option value="untagged">Not tagged</option></select><p id="archive-tag-status" role="status"></p><button id="archive-remove-tag" type="button" class="archive-remove-filter">Remove filter</button></div></details>
+          </div>
+          <div class="archive-results"><span id="archive-total" role="status">0 chats</span><label class="sr-only" for="archive-sort">Sort archives</label><select id="archive-sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select></div>
+        </div>
+        <div id="inbox-tabs" class="inbox-tabs" role="group" aria-label="Pilihan daftar chat" hidden>
+          <button id="my-chats" class="inbox-tab selected" type="button" aria-pressed="true">My chats <span id="my-chats-count" class="waiting-count my-chats-count">0</span></button>
+          <button id="waiting-chats" class="inbox-tab" type="button" aria-pressed="false">Belum assign <span id="waiting-count" class="waiting-count">0</span></button>
+        </div>
+        <div id="chat-list" class="chat-list" aria-label="Percakapan"></div>
+        <p id="list-empty" class="list-empty" hidden>Tidak ada percakapan sesuai filter.</p>
+        <footer class="inbox-progress"><span id="page-info" role="status"></span></footer>
+      </aside>
+      <section class="chat-panel" aria-label="Ruang percakapan">
+        <div id="empty" class="empty-state"><span class="empty-icon">CH</span><h2 id="empty-title">Percakapan dimulai di sini.</h2><p id="empty-description">Pilih chat di sebelah kiri untuk melihat pesan dan membantu pelanggan.</p><span id="empty-hint" class="muted">Chat masuk otomatis ke AI yang menerima, lalu CS manusia yang menerima jika AI tidak tersedia.</span></div>
+        <div id="chat" class="chat-content" hidden>
+          <header class="conversation-header">
+            <button id="back-to-inbox" class="text-button mobile-only" aria-label="Kembali ke daftar chat">Kembali</button><span id="customer-avatar" class="avatar sr-only"></span>
+            <div class="conversation-heading"><h2 id="chat-title"></h2><p id="chat-info" class="sr-only"></p></div>
+            <div class="conversation-actions"><button id="claim" class="primary">Ambil chat</button><button id="takeover" class="secondary" hidden>Ambil alih</button><details id="supervise-actions" class="supervise-actions" hidden><summary class="agent-icon-button" aria-label="Aksi supervisi" title="Aksi supervisi">•••</summary><div class="supervise-actions-menu"><button id="supervise-transfer" type="button">Transfer chat</button><button id="supervise-takeover" type="button">Take over chat</button></div></details><button id="details-toggle" class="agent-icon-button compact-only" aria-label="Customer Details" title="Detail pelanggan" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg></button><div id="chat-actions" class="conversation-direct-actions" hidden><button id="open-transfer" type="button" class="agent-icon-button" aria-label="Transfer chat" title="Transfer chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-5a5 5 0 0 1 5-5h11m-6-6 6 6-6 6"/></svg></button><button id="close" type="button" class="agent-icon-button" aria-label="Close and archive" title="Close and archive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
+          </header>
+          <div id="messages" class="messages" aria-label="Riwayat pesan" tabindex="0"></div>
+          <p id="typing-status" class="typing-status" role="status" aria-live="polite"></p>
+          <p id="read-only" class="read-only"></p>
+          <div class="composer-area">
+            <input id="image" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" hidden>
+            <div id="image-form" class="agent-image-preview" hidden><img id="image-preview" alt="Preview gambar yang akan dikirim"><div class="attachment-info"><strong id="image-name"></strong><span id="image-size" class="muted"></span></div><button id="cancel-image" class="agent-icon-button" type="button" aria-label="Batalkan lampiran" title="Batalkan preview, bukan kiriman server"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+            <form id="message-form" class="composer">
+              <p id="note-hint" class="sr-only" hidden>Hanya terlihat oleh agen. Tidak dikirim ke pelanggan.</p>
+              <div id="canned-popup" class="canned-popup" hidden><div class="canned-popup-heading"><button id="canned-popup-back" class="canned-popup-back" type="button" aria-label="Kembali ke daftar shortcut" hidden>‹</button><strong id="canned-title">Canned responses</strong></div><div id="canned-list" class="canned-list" role="listbox" aria-labelledby="canned-title"></div><p id="canned-status" role="status"></p><footer class="canned-popup-footer"><button id="canned-new" type="button">+ New</button><button id="canned-manage" type="button" aria-label="Kelola canned responses" title="Automate · Canned responses"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></footer></div>
+              <label class="sr-only" for="message">Pesan / catatan</label><textarea id="message" maxlength="4000" required placeholder="Tulis balasan untuk pelanggan... Ketik # untuk template." role="combobox" aria-autocomplete="list" aria-controls="canned-list" aria-expanded="false" aria-describedby="compose-hint" title="Enter untuk mengirim; Shift + Enter untuk baris baru"></textarea>
+              <div class="composer-footer">
+                <div class="agent-composer-tools"><details id="composer-mode" class="composer-mode"><summary title="Pilih balasan pelanggan atau catatan internal"><span id="composer-mode-label">Message</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="composer-mode-options"><button id="reply-mode" type="button" class="selected" aria-pressed="true">Message<span class="sr-only"> (balasan pelanggan)</span></button><button id="note-mode" type="button" aria-pressed="false">Note<span class="sr-only"> (catatan internal)</span></button></div></details><button id="attach-image" type="button" class="agent-icon-button" aria-label="Lampirkan gambar atau PDF" aria-describedby="image-help" title="PNG, JPEG, WebP, PDF · maksimal 10 MB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 7-7a2 2 0 0 1 3 3l-8 8a4 4 0 0 1-6-6l9-9a6 6 0 0 1 8 8l-9 9"/></svg></button><button id="emoji-toggle" type="button" class="agent-icon-button emoji-toggle" aria-label="Pilih emoji" title="Pilih emoji">☺</button><button id="canned-toggle" type="button" class="agent-icon-button canned-toggle" aria-label="Canned responses: pilih template balasan" title="Canned responses · ketik #">#</button></div>
+                <span id="compose-hint" class="sr-only">Balasan dikirim ke pelanggan.</span><span id="image-help" class="sr-only">PNG, JPEG, WebP, atau PDF, maksimal 10 MB. Pilih satu lampiran, atau tempel/seret ke kolom pesan. Teks tetap sebagai draf saat mengirim lampiran.</span><button id="send" class="primary" aria-describedby="compose-hint">Send</button>
+              </div>
+            </form>
+            <p id="agent-image-status" class="attachment-status" role="status"></p>
+            <div id="suggested-responses" class="suggested-responses" aria-label="Saran template lokal" hidden></div>
+          </div>
+          <div id="thread-tag-bar" class="thread-tag-bar" role="group" aria-label="Tags kunjungan ini">
+            <details id="tag-picker" class="tag-picker">
+              <summary id="tag-toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8l10 10-8 8L3 11Z"/><circle cx="7.5" cy="7.5" r="1"/></svg>Add tag</summary>
+              <div class="tag-picker-panel"><ul id="tag-suggestions" class="tag-suggestions" role="listbox" aria-label="Tag tersedia" hidden></ul><form id="tag-form"><label class="sr-only" for="tag-name">Tag baru</label><input id="tag-name" maxlength="70" placeholder="Cari atau tulis tag" role="combobox" aria-controls="tag-suggestions" aria-autocomplete="list" aria-expanded="false" required autocomplete="off"><select id="tag-select" aria-label="Tag tersedia" hidden disabled required></select><button id="tag-add" type="submit">Tambah</button></form></div>
+            </details>
+            <div id="thread-tags" class="tag-list"></div>
+          </div>
+        </div>
+      </section>
+      <aside class="details-panel" aria-label="Detail pelanggan">
+        <div class="details-heading"><h2>Detail pelanggan</h2><button id="details-close" class="text-button compact-only">Tutup detail</button></div><p id="details-empty" class="muted">Informasi pelanggan akan tampil setelah percakapan dipilih.</p>
+        <div id="customer-details" hidden>
+          <div class="customer-profile"><span id="detail-avatar" class="avatar large"></span><h3 id="detail-name"></h3><p id="customer-location" class="customer-location">Lokasi IP belum tersedia</p><p id="customer-local-time" class="customer-local-time"></p><span id="detail-status" class="status-chip"></span></div>
+          <figure id="customer-location-map" class="customer-location-map" hidden>
+            <svg id="customer-map-viewport" viewBox="0 0 360 180" role="img" aria-labelledby="customer-map-title">
+              <title id="customer-map-title">Perkiraan lokasi IP pelanggan</title>
+              <image href="/static/world-map.svg" x="-360" width="360" height="180"></image>
+              <image href="/static/world-map.svg" width="360" height="180"></image>
+              <image href="/static/world-map.svg" x="360" width="360" height="180"></image>
+              <g id="customer-map-pin"><path d="M0 0S-3-3-3-5a3 3 0 0 1 6 0C3-3 0 0 0 0Z" fill="#ed343b"></path><circle cx="0" cy="-5" r="1" fill="#202024"></circle></g>
+            </svg>
+            <figcaption>Perkiraan lokasi IP, bukan GPS atau deteksi VPN.<br><a href="https://db-ip.com" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">IP Geolocation by DB-IP</a> · Natural Earth</figcaption>
+          </figure>
+          <p id="customer-location-attribution" class="location-attribution" hidden><a href="https://db-ip.com" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">IP Geolocation by DB-IP</a> · Perkiraan IP, bukan deteksi VPN.</p>
+          <label for="thread-select">Riwayat kunjungan</label><select id="thread-select"></select>
+          <section class="visitor-section"><p id="visitor-notice" class="muted"></p>
+            <details id="visitor-details" class="customer-section" open><summary>Additional info</summary><dl class="detail-list"><dt>Chatting time</dt><dd id="detail-duration" title="Durasi kunjungan ini sejak chat dimulai sampai sekarang atau sampai ditutup"></dd><dt>IP koneksi terakhir</dt><dd id="visitor-ip" class="identifier"></dd><dt>Terakhir terhubung</dt><dd id="visitor-last"></dd></dl></details>
+            <details id="page-details" class="customer-section"><summary>Visited pages</summary><dl class="detail-list"><dt>Halaman awal widget</dt><dd id="visitor-page"></dd></dl></details>
+          </section>
+          <details id="prechat-details" class="customer-section" open><summary>Pre-chat form</summary><dl class="detail-list"><dt>ID / Username</dt><dd id="detail-login"></dd><dt>Grup</dt><dd id="detail-brand"></dd><dt>Keperluan</dt><dd id="detail-category"></dd><dt>Penanggung jawab</dt><dd id="detail-owner"></dd></dl></details>
+          <details id="whisper-panel" class="customer-section"><summary>Whisper privat antaragen</summary><p class="muted">Hanya pengirim dan penerima. Tidak dikirim ke customer atau diproses AI.</p><div id="whisper-list" class="whisper-list"></div><form id="whisper-form"><label for="whisper-recipient">Penerima</label><select id="whisper-recipient" required></select><label for="whisper-text">Pesan privat</label><textarea id="whisper-text" maxlength="4000" required></textarea><button id="whisper-send" type="submit">Kirim whisper</button></form></details>
+          <details id="technical-details" class="customer-section"><summary title="Informasi teknis dan ID percakapan">Chat info</summary><dl class="detail-list"><dt>Customer ID</dt><dd id="detail-customer" class="identifier"></dd><dt>Chat ID</dt><dd id="detail-id" class="identifier"></dd><dt>Thread ID</dt><dd id="detail-thread" class="identifier"></dd><dt>Mulai kunjungan</dt><dd id="detail-created"></dd><dt>Sumber IP / kelayakan untuk bot</dt><dd id="visitor-source"></dd><dt>Browser / perangkat (User-Agent)</dt><dd id="visitor-agent"></dd><dt>Asal halaman (referrer)</dt><dd id="visitor-referrer"></dd><dt>Pertama diamati</dt><dd id="visitor-first"></dd></dl></details>
+        </div>
+      </aside>
+    </div>
+    <section id="team-panel" class="team-panel" hidden>
+      <div class="team-browser">
+        <header class="team-heading"><h2>Team</h2></header>
+        <nav class="team-tabs" aria-label="Team sections">
+          <button id="team-tab-agents" type="button" class="selected" aria-pressed="true">Agents</button><button id="team-tab-bots" type="button" aria-pressed="false">AI</button><button id="team-tab-groups" type="button" aria-pressed="false">Groups</button><button id="team-tab-suspended" type="button" aria-pressed="false">Suspended agents</button><button id="team-invite-settings" type="button" title="Invite settings" hidden>Invite settings</button>
+        </nav>
+        <div id="team-toolbar" class="team-toolbar"><label class="team-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><span class="sr-only">Search agent</span><input id="team-search" type="search" placeholder="Search agent" maxlength="100" autocomplete="off"></label><div class="team-toolbar-actions"><button id="team-add-bot" type="button" class="team-button">Add new chatbot</button><button id="team-invite" type="button" class="primary">+ Add new agent</button><button id="team-new-group" type="button" class="primary" hidden>+ New group</button></div></div>
+        <div class="team-table-scroll">
+          <h3 id="team-total" class="team-total">Active (0)</h3><p id="team-scope-note" class="team-note">Active berarti akun terdaftar, bukan semuanya sedang online. Status online berdasarkan heartbeat dashboard dalam 60 detik terakhir.</p>
+          <table id="team-table" class="team-table"><thead><tr><th id="team-status-heading" scope="col"><button id="team-sort-status" type="button">Status</button></th><th scope="col"><button id="team-sort-name" type="button">Name</button></th><th scope="col" class="team-role-col"><button id="team-sort-role" type="button">Role</button></th><th id="team-acc-heading" scope="col" class="team-acc-col">Chat status</th></tr></thead><tbody id="team-invite-row"><tr><td class="team-add-symbol">+</td><td colspan="3"><button id="team-add-agent" type="button" class="team-name-button">Add new agent</button></td></tr></tbody><tbody id="team-list"></tbody></table>
+          <div id="team-empty" class="team-empty" hidden></div>
+        </div>
+      </div>
+      <aside id="team-details" class="team-details" aria-label="Agent details" hidden>
+        <header class="team-heading"><h2>Details</h2><button id="team-details-close" type="button" class="team-icon-button" aria-label="Close agent details" title="Close details">×</button></header>
+        <div id="team-detail-body" class="team-detail-body">
+          <section class="team-profile-section"><div class="team-profile-heading"><span id="team-detail-avatar" class="avatar team-detail-avatar"></span><div><h3 id="team-detail-name"></h3><span id="team-detail-role" class="team-role"></span><p id="team-detail-login" class="team-note"></p></div><details id="team-actions" class="team-actions"><summary aria-label="Agent actions" title="Agent actions">···</summary><div><button id="team-edit-policy" type="button">Edit groups and chat limit</button><button id="team-change-role" type="button">Ubah role</button><button id="team-reset-password" type="button">Reset password agen</button><button id="team-reset-login" type="button">Reset percobaan login</button><button id="team-edit-profile" type="button">Edit profile</button><button id="team-suspend" type="button">Suspend agent</button></div></details></div><dl class="team-facts"><dt id="team-fact-limit-label">Chat limit:</dt><dd id="team-detail-limit"></dd><dt id="team-fact-status-label">Login status:</dt><dd id="team-detail-status"></dd><dt id="team-fact-online-label">Last seen:</dt><dd id="team-detail-online"></dd><dt id="team-fact-chats-label">Active chats:</dt><dd id="team-detail-chats"></dd></dl></section>
+          <section class="team-profile-section"><details id="team-group-disclosure" open><summary id="team-detail-groups-title">Groups</summary><div id="team-detail-groups" class="team-detail-groups"></div><button id="team-show-groups" class="team-button" type="button" hidden>Show more</button></details></section>
+          <section id="team-performance-section" class="team-profile-section"><h3>Performance</h3><p class="team-note">Laporan lokal dihitung dari kunjungan/thread. Filter agen memakai penanggung jawab terakhir.</p><button id="team-performance" type="button" class="team-report-link">View agent performance report →</button></section>
+        </div>
+      </aside>
+    </section>
+    <section id="reports-panel" class="reports-workspace" hidden>
+      <aside class="reports-sidebar"><h2>Reports</h2><nav id="reports-menu" aria-label="Reports navigation"></nav></aside>
+      <div class="reports-main">
+        <header class="reports-heading"><h2 id="reports-title">Last 7 days</h2><div><button id="reports-refresh" type="button" class="report-button" title="Muat ulang angka laporan">Refresh</button><button id="reports-save-view" type="button" class="report-button">Save view</button></div></header>
+        <div id="reports-filters" class="reports-filters">
+          <div class="reports-filter-toolbar"><details id="reports-add-filter" class="reports-filter"><summary>+ Add filter</summary><div class="reports-filter-popup"><button id="reports-add-group" type="button">Group</button><button id="reports-add-agent" type="button">Agent</button></div></details><label id="reports-hourly-label" class="reports-hourly"><input id="reports-hourly" type="checkbox">24-hour distribution</label></div>
+          <div class="reports-filter-chips">
+            <details id="reports-date-filter" class="reports-filter"><summary id="reports-date-label">Date is Last 7 days</summary><div class="reports-filter-popup"><label class="sr-only" for="reports-period">Report date period</label><select id="reports-period"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="last7" selected>Last 7 days</option><option value="last30">Last 30 days</option><option value="lastmonth">Last month</option><option value="month">Current month</option><option value="custom">Custom period</option></select><div id="reports-custom-dates" hidden><label for="reports-from">From</label><input id="reports-from" type="date"><label for="reports-to">To (inclusive)</label><input id="reports-to" type="date"><button id="reports-apply-dates" class="primary" type="button">Apply</button></div></div></details>
+            <div id="reports-group-filter" class="reports-select-filter" hidden><label class="sr-only" for="reports-group">Filter reports by group</label><select id="reports-group"><option value="">All groups</option></select><button id="reports-remove-group" type="button" aria-label="Remove report group filter">×</button></div>
+            <div id="reports-agent-filter" class="reports-select-filter" hidden><label class="sr-only" for="reports-owner">Filter reports by agent</label><select id="reports-owner"><option value="">All agents</option></select><button id="reports-remove-agent" type="button" aria-label="Remove report agent filter">×</button></div>
+          </div>
+        </div>
+        <p id="reports-error" class="error" role="alert"></p>
+        <div id="reports-content" class="reports-content" aria-live="polite"></div>
+        <footer class="reports-footer"><p id="reports-generated"></p><p id="reports-timezone"></p><p>Data lokal: satu chat pada Reports = satu kunjungan/thread, termasuk kunjungan ulang. Archives menampilkan setiap kunjungan yang ditutup.</p></footer>
+      </div>
+    </section>
+    <section id="settings-panel" class="settings-panel" hidden>
+      <nav id="settings-sidebar" class="settings-sidebar" aria-label="Settings navigation">
+        <h2 id="settings-sidebar-title">Settings</h2>
+        <div id="settings-menu-normal">
+        <details id="settings-menu-channels" open><summary>Channels</summary><button id="settings-nav-install" type="button">Install widget</button><button id="settings-nav-chatpage" type="button">Chat page</button></details>
+        <details id="settings-menu-widget"><summary>Website widget</summary><button id="settings-nav-customization" type="button">Customization</button><button id="settings-nav-language" type="button">Language</button><button id="settings-nav-welcome" type="button">Welcome screen</button></details>
+        <details id="settings-menu-forms"><summary>Forms</summary><button id="settings-nav-prechat" type="button">Pre-chat form</button></details>
+        <details id="settings-menu-responses" hidden><summary>Canned responses</summary><button id="settings-nav-responses" type="button">Responses list</button></details>
+        <button id="settings-nav-tags" type="button">Tags</button>
+        <details id="settings-menu-chat"><summary>Chat settings</summary><button id="settings-nav-assignment" type="button">Chat assignment</button><button id="settings-nav-routing" type="button">Routing rules</button><button id="settings-nav-groups" type="button">Groups</button><button id="settings-nav-timeouts" type="button">Inactivity timeouts</button></details>
+        <details id="settings-menu-security"><summary>Security</summary><button id="settings-nav-domains" type="button">Trusted domains</button><button id="settings-nav-access" type="button">Access restrictions</button><button id="settings-nav-office" type="button" hidden>Pendaftaran Chrome Workspace A</button></details>
+        </div>
+        <details id="settings-menu-extension" open hidden><summary>Integrasi</summary><button id="settings-nav-knowledge" type="button" hidden>Knowledge Base</button><button id="settings-nav-ai" type="button" hidden>Setup AI</button><button id="settings-nav-panels" type="button" hidden>Integrasi panel</button><button id="settings-nav-api" type="button">Dokumentasi API</button></details>
+      </nav>
+      <section class="settings-main" aria-labelledby="settings-page-title">
+        <header class="settings-heading"><h2 id="settings-page-title">Install widget</h2><p id="settings-page-description" class="muted"></p></header>
+        <div id="settings-content" class="settings-content">
+          <p id="settings-error" class="error" role="alert"></p><p id="settings-status" class="settings-status" role="status"></p>
+          <section id="settings-api-card" class="settings-card api-documentation" hidden>
+            <header class="api-intro">
+              <span class="api-eyebrow">LIVECHAT ID · API NATIVE</span>
+              <h3>Integrasi mesin</h3>
+              <p>Hubungkan bot eksternal dengan OnaxChat. API ini berbeda dari API LiveChat dan tidak mengaktifkan integrasi secara otomatis.</p>
+            </header>
+            <aside class="api-notice"><strong>Akses internal</strong><p><code>/api/machine</code> ditolak melalui ingress publik. Gunakan jalur internal yang diizinkan operator dan token mesin untuk akun serta grup yang sesuai.</p></aside>
+
+            <section class="api-section">
+              <h3>Autentikasi</h3>
+              <p>Kirim header berikut pada setiap request. Token mesin terpisah dari sesi dashboard dan pelanggan.</p>
+              <pre><code>Authorization: Bearer &lt;token&gt;</code></pre>
+              <p>Token dasar memiliki scope <code>chats:read</code>, grup eksplisit dan masa berlaku default 8 jam (1–24 jam saat diterbitkan). Izin tambahan harus diberikan secara eksplisit. Operator menerbitkan dan mencabut token melalui alat server; halaman ini tidak membuat token.</p>
+              <p>Simpan token secara privat; jangan taruh di URL, Git atau log.</p>
+            </section>
+
+            <section class="api-section">
+              <h3>Endpoint utama</h3>
+              <p>Daftar berikut mencakup operasi utama untuk bot eksternal.</p>
+              <div class="api-endpoints">
+                <article class="api-endpoint">
+                  <div class="api-endpoint-heading"><span class="api-method api-get">GET</span><code>/api/machine/me</code></div>
+                  <p>Identitas, grup, scope dan masa berlaku grant mesin.</p>
+                </article>
+                <article class="api-endpoint">
+                  <div class="api-endpoint-heading"><span class="api-method api-get">GET</span><code>/api/machine/chats/{chat_id}</code></div>
+                  <p>Snapshot thread terbaru dalam grup grant, termasuk <code>revision</code> untuk kontrol perubahan. Scope dasar <code>chats:read</code>; catatan internal dan riwayat lintas grup tidak disertakan. Worker AI dengan izin dan lease khusus menerima konteks tambahan terbatas.</p>
+                </article>
+                <article class="api-endpoint">
+                  <div class="api-endpoint-heading"><span class="api-method api-post">POST</span><code>/api/machine/presence</code></div>
+                  <p>Heartbeat worker dengan scope <code>presence:write</code>. Hanya satu worker dapat memiliki lease akun pada satu waktu.</p>
+                  <p>Body: <code>{"worker_id":"UUID","accepting":true}</code>. Untuk melepas lease gunakan <code>{"worker_id":"UUID","release":true}</code> tanpa <code>accepting</code>.</p>
+                </article>
+                <article class="api-endpoint">
+                  <div class="api-endpoint-heading"><span class="api-method api-get">GET</span><code>/api/machine/chats?after={chat_id}</code></div>
+                  <p>Discovery chat yang ditugaskan kepada worker, bukan daftar semua chat. Parameter <code>after</code> opsional untuk halaman berikutnya. Memerlukan <code>presence:write</code> dan <code>X-Worker-ID</code> dengan lease aktif; respons berisi <code>items</code> dan <code>next_cursor</code>.</p>
+                </article>
+                <article class="api-endpoint">
+                  <div class="api-endpoint-heading"><span class="api-method api-post">POST</span><code>/api/machine/chats/{chat_id}/actions</code></div>
+                  <p>Kirim <code>reply</code> atau ajukan <code>handoff</code> pada chat yang dimiliki bot; masing-masing memerlukan <code>messages:send</code> atau <code>chats:handoff</code>. Keputusan lain memerlukan <code>employee:run</code> dan kontrak worker AI native.</p>
+                </article>
+              </div>
+            </section>
+
+            <section class="api-section">
+              <h3>Contoh membaca identitas</h3>
+              <p>Jalankan pada host dengan akses internal. Sesuaikan alamat loopback dan path file token JSON privat dengan instance yang benar.</p>
+              <div class="api-code-label">Python</div>
+            <pre><code>import json
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+token_file = Path("/path/privat/token.json")
+token = json.loads(token_file.read_text())["token"]
+request = Request(
+    "http://127.0.0.1:8890/api/machine/me",
+    headers={"Authorization": "Bearer " + token},
+)
+with urlopen(request, timeout=5) as response:
+    identity = json.load(response)
+print(identity["groups"], identity["scopes"])
+print(identity["expires_at"])</code></pre>
+            </section>
+            <section class="api-section">
+              <h3>Pengiriman aman</h3>
+              <p>Untuk POST gunakan <code>Content-Type: application/json</code> dan <code>X-Requested-With: chat-platform</code>. Aksi juga memerlukan <code>X-Chat-Thread</code> dari snapshot, <code>Idempotency-Key</code> UUID, serta <code>X-Worker-ID</code> jika akun menggunakan presence.</p>
+              <div class="api-code-label">Contoh body · JSON</div>
+              <pre><code>{
+  "action": "reply",
+  "revision": "&lt;revision dari snapshot&gt;",
+  "text": "Halo, ada yang bisa dibantu?"
+}</code></pre>
+              <p>Periksa ulang snapshot sebelum bertindak. Jika hasil pengiriman tidak pasti, ulangi request dengan ID, thread dan body yang sama; jangan membuat ID baru. <code>409</code> menandakan konflik atau lease hilang; baca <code>X-Machine-Conflict</code> dan evaluasi ulang. Receipt handoff berarti permintaan diterima, bukan selalu sudah ditransfer.</p>
+            </section>
+            <section class="api-section">
+              <h3>Status respons</h3>
+              <dl class="api-statuses">
+                <div><dt>401</dt><dd>Token tidak sah atau kedaluwarsa.</dd></div>
+                <div><dt>403</dt><dd>Akses jaringan atau scope ditolak.</dd></div>
+                <div><dt>404</dt><dd>Resource tidak ditemukan atau di luar grup.</dd></div>
+                <div><dt>409</dt><dd>Konflik atau lease hilang; periksa <code>X-Machine-Conflict</code>.</dd></div>
+                <div><dt>422</dt><dd>Request tidak valid.</dd></div>
+              </dl>
+              <p>Jangan menganggap kegagalan jaringan atau respons yang hilang sebagai bukti aksi berhasil.</p>
+            </section>
+            <section class="api-section">
+              <h3>Monitoring terbatas</h3>
+              <div class="api-endpoint">
+                <div class="api-endpoint-heading"><span class="api-method api-get">GET</span><code>/_monitor/health</code></div>
+                <p>Tersedia melalui ingress kanonis hanya untuk IP monitor yang dikonfigurasi dan diizinkan. <code>204</code> tanpa body berarti pemeriksaan database berhasil; bila pemeriksaan backup dikonfigurasi, backup yang belum tersedia atau terlalu lama menghasilkan <code>503</code>.</p>
+              </div>
+              <p>Health ini tidak membuktikan worker AI atau chat end-to-end sehat. Endpoint ini terpisah dari token mesin.</p>
+            </section>
+            <section class="api-section">
+              <h3>Batas integrasi</h3>
+              <p>Token tidak memberi akses ke API dashboard atau panel admin, tidak mengizinkan membaca semua chat, dan tidak otomatis menyediakan API monitoring. Hubungi operator untuk menentukan jalur dan izin yang tersedia. Jangan menggunakan kredensial dashboard sebagai token mesin.</p>
+            </section>
+          </section>
+          <section id="settings-ai-card" class="settings-card ai-setup" hidden>
+            <div class="ai-setup-head">
+              <div class="ai-setup-title">
+                <h3>Provider AI Karyawan</h3>
+                <div class="ai-help">
+                  <button id="ai-help-toggle" type="button" class="ai-help-icon" aria-label="Informasi Setup AI" aria-describedby="ai-help-content" aria-expanded="false">i</button>
+                  <div id="ai-help-content" class="ai-help-content" role="tooltip">
+                    <ul>
+                      <li>Berlaku hanya untuk keluarga OnaxChat ini, termasuk pemeriksaan dan pembacaan gambar. Urutan slot menentukan fallback.</li>
+                      <li>Perubahan diajukan admin dan harus disetujui owner. Setiap slot diuji dengan permintaan fungsi dan gambar sintetis saat pengajuan dan persetujuan; tes memakai kuota provider.</li>
+                      <li>Token tidak ditampilkan kembali; kosongkan untuk mempertahankan token slot dan provider yang sama. Sebelum ada versi disetujui, token kosong memakai token provider yang sedang dipakai AI.</li>
+                      <li>Daftar model memakai token yang diketik pada slot; jika kosong, dipakai token slot aktif atau token provider yang sedang dipakai AI. Token hanya dipakai untuk memuat daftar dan tidak disimpan.</li>
+                      <li>Provider tambahan menggunakan protokol yang tersedia, bukan protokol baru otomatis. Alamat API tambahan memerlukan proxy loopback yang diizinkan operator pada kedua host.</li>
+                      <li>Persetujuan daftar agen dan model tidak otomatis menyalakan worker atau membuktikan agen siap menerima chat.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <button id="ai-reload" type="button">Muat ulang konfigurasi</button>
+            </div>
+            <p id="ai-active-info" role="status"></p>
+            <section id="ai-roster-section" class="ai-roster" hidden>
+              <div class="ai-setup-head"><h3>Akun agen AI</h3><p id="ai-roster-info" role="status" class="muted"></p></div>
+              <details class="ai-roster-edit"><summary>Ubah daftar agen (maks. 3 akun)</summary>
+                <form id="ai-roster-form"><div id="ai-roster-choices"></div><details id="ai-roster-group-details" hidden><summary>Rincian grup agen</summary><div id="ai-roster-group-list"></div></details><button id="ai-roster-submit" type="submit">Ajukan daftar agen</button></form>
+              </details>
+              <div id="ai-roster-proposals" class="settings-list"></div>
+              <div id="ai-agent-picker" class="ai-agent-picker"><label for="ai-agent">Konfigurasi model untuk</label><select id="ai-agent"></select></div>
+            </section>
+            <section id="ai-vault-section" class="ai-vault" hidden>
+              <details><summary>Tambah provider atau token bersama</summary>
+                <form id="ai-vault-provider-form">
+                  <label for="ai-vault-provider-name">Nama provider baru</label>
+                  <div class="ai-model-row"><input id="ai-vault-provider-name" required maxlength="80" autocomplete="off"><button type="submit">Tambah provider</button></div>
+                </form>
+                <form id="ai-vault-token-form" autocomplete="off">
+                  <label for="ai-vault-token-name">Nama token</label><input id="ai-vault-token-name" required maxlength="80">
+                  <label for="ai-vault-token-provider">Provider</label><select id="ai-vault-token-provider" required></select>
+                  <label for="ai-vault-token-protocol">Protokol</label><select id="ai-vault-token-protocol"><option value="gemini">Gemini</option><option value="openai">OpenAI Responses API</option><option value="qwen">Qwen / Ollama</option></select>
+                  <label for="ai-vault-token-endpoint">Alamat API (kosong untuk bawaan)</label><input id="ai-vault-token-endpoint" placeholder="http://127.0.0.1:port" maxlength="200">
+                  <label for="ai-vault-token-key">Token</label><input id="ai-vault-token-key" type="password" required maxlength="1024" autocomplete="new-password" spellcheck="false">
+                  <button type="submit">Simpan token</button>
+                </form>
+                <p id="ai-vault-status" role="status"></p>
+              </details>
+            </section>
+            <section class="ai-overview" aria-labelledby="ai-overview-heading">
+              <h3 id="ai-overview-heading">Konfigurasi disetujui</h3>
+              <div class="ai-overview-filters">
+                <label>Agent AI <select id="ai-filter-agent"><option value="">Semua agen</option></select></label>
+                <label>Slot <select id="ai-filter-slot"><option value="">Semua slot</option><option value="0">Utama</option><option value="backup">Cadangan</option></select></label>
+                <label>Provider <select id="ai-filter-provider"><option value="">Semua provider</option><option value="gemini">Gemini</option><option value="openai">OpenAI</option><option value="qwen">Qwen</option></select></label>
+              </div>
+              <p id="ai-overview-status" role="status"></p>
+              <div class="ai-overview-scroll">
+                <table class="ai-overview-table">
+                  <thead><tr><th>Agent AI</th><th>Utama / cadangan</th><th>Provider</th><th>Model</th><th>Token</th><th>Aksi</th></tr></thead>
+                  <tbody id="ai-overview-rows"></tbody>
+                </table>
+              </div>
+            </section>
+            <form id="ai-form" autocomplete="off">
+              <div class="ai-slots">
+              <fieldset class="ai-slot"><legend>Utama</legend>
+                <div class="ai-field"><label for="ai-provider-1">Provider</label><select id="ai-provider-1"><option value="gemini">Gemini</option><option value="openai">OpenAI</option><option value="qwen" disabled>Qwen (belum tersedia)</option></select></div>
+                <div class="ai-field ai-slot-detail ai-vault-choice" hidden><label for="ai-token-1">Token tersimpan</label><select id="ai-token-1"><option value="">Token slot aktif / isi baru</option></select></div>
+                <div class="ai-field ai-slot-detail"><label for="ai-key-1">Token</label><input id="ai-key-1" type="password" maxlength="1024" autocomplete="new-password" spellcheck="false" placeholder="Opsional"></div>
+                <div class="ai-field ai-field-wide ai-slot-detail"><label for="ai-model-1">Model</label><div class="ai-model-row"><input id="ai-model-1" list="ai-model-list-1" maxlength="160" required autocomplete="off"><datalist id="ai-model-list-1"></datalist><button id="ai-model-load-1" type="button" title="Muat model tersedia">Muat model</button></div></div>
+                <div class="ai-field ai-field-wide ai-slot-detail"><label for="ai-model-picker-1">Pilih model tersedia</label><select id="ai-model-picker-1" disabled><option value="">Muat daftar model terlebih dahulu</option></select><span id="ai-model-status-1" class="muted"></span></div>
+              </fieldset>
+              <fieldset class="ai-slot"><legend>Cadangan 1</legend>
+                <div class="ai-field"><label for="ai-provider-2">Provider</label><select id="ai-provider-2"><option value="">Tidak digunakan</option><option value="gemini">Gemini</option><option value="openai">OpenAI</option><option value="qwen" disabled>Qwen (belum tersedia)</option></select></div>
+                <div class="ai-field ai-slot-detail ai-vault-choice" hidden><label for="ai-token-2">Token tersimpan</label><select id="ai-token-2"><option value="">Token slot aktif / isi baru</option></select></div>
+                <div class="ai-field ai-slot-detail"><label for="ai-key-2">Token</label><input id="ai-key-2" type="password" maxlength="1024" autocomplete="new-password" spellcheck="false" placeholder="Opsional"></div>
+                <div class="ai-field ai-field-wide ai-slot-detail"><label for="ai-model-2">Model</label><div class="ai-model-row"><input id="ai-model-2" list="ai-model-list-2" maxlength="160" autocomplete="off"><datalist id="ai-model-list-2"></datalist><button id="ai-model-load-2" type="button" title="Muat model tersedia">Muat model</button></div></div>
+                <div class="ai-field ai-field-wide ai-slot-detail"><label for="ai-model-picker-2">Pilih model tersedia</label><select id="ai-model-picker-2" disabled><option value="">Muat daftar model terlebih dahulu</option></select><span id="ai-model-status-2" class="muted"></span></div>
+              </fieldset>
+              <fieldset class="ai-slot"><legend>Cadangan 2</legend>
+                <div class="ai-field"><label for="ai-provider-3">Provider</label><select id="ai-provider-3"><option value="">Tidak digunakan</option><option value="gemini">Gemini</option><option value="openai">OpenAI</option><option value="qwen" disabled>Qwen (belum tersedia)</option></select></div>
+                <div class="ai-field ai-slot-detail ai-vault-choice" hidden><label for="ai-token-3">Token tersimpan</label><select id="ai-token-3"><option value="">Token slot aktif / isi baru</option></select></div>
+                <div class="ai-field ai-slot-detail"><label for="ai-key-3">Token</label><input id="ai-key-3" type="password" maxlength="1024" autocomplete="new-password" spellcheck="false" placeholder="Opsional"></div>
+                <div class="ai-field ai-field-wide ai-slot-detail"><label for="ai-model-3">Model</label><div class="ai-model-row"><input id="ai-model-3" list="ai-model-list-3" maxlength="160" autocomplete="off"><datalist id="ai-model-list-3"></datalist><button id="ai-model-load-3" type="button" title="Muat model tersedia">Muat model</button></div></div>
+                <div class="ai-field ai-field-wide ai-slot-detail"><label for="ai-model-picker-3">Pilih model tersedia</label><select id="ai-model-picker-3" disabled><option value="">Muat daftar model terlebih dahulu</option></select><span id="ai-model-status-3" class="muted"></span></div>
+              </fieldset>
+              </div>
+              <button id="ai-submit" class="primary" type="submit">Uji dan ajukan</button>
+            </form>
+            <h3>Usulan dan riwayat</h3><div id="ai-proposals" class="settings-list"></div>
+          </section>
+          <section id="settings-panels-card" class="settings-card harness-card" hidden aria-live="polite"></section>
+          <section id="settings-knowledge-card" class="settings-card" hidden>
+            <div id="knowledge-source-view">
+              <h3>KB utama AI Karyawan</h3>
+              <p class="muted">Tampilan sumber native hanya untuk dibaca. Isi dapat berbeda dari profil worker yang berjalan dan dari LiveChat; kesamaan belum diperiksa otomatis.</p>
+              <p id="knowledge-source-status" role="status"></p>
+              <label for="knowledge-source-content">Dokumen KB utama</label><textarea id="knowledge-source-content" rows="24" readonly></textarea>
+            </div>
+            <h3 id="knowledge-editor-title">Panduan tambahan AI Karyawan</h3>
+            <p id="knowledge-editor-description" class="muted">Bagian ini hanya memuat panduan tambahan OnaxChat, bukan KB utama yang digunakan AI. Usulan baru aktif setelah disetujui owner.</p>
+            <p id="knowledge-active-info" role="status"></p>
+            <label id="knowledge-active-label" for="knowledge-active">Panduan aktif</label><textarea id="knowledge-active" rows="8" readonly></textarea>
+            <button id="knowledge-edit" type="button" hidden>Edit</button>
+            <form id="knowledge-form">
+              <label id="knowledge-editor-label" for="knowledge-content">Usulan panduan lengkap</label>
+              <textarea id="knowledge-content" rows="10" maxlength="20000"></textarea>
+              <button id="knowledge-preview" type="button" hidden>Tinjau perubahan</button>
+              <button id="knowledge-submit" class="primary" type="submit">Ajukan untuk persetujuan</button>
+              <button id="knowledge-cancel" type="button" hidden>Batal</button>
+              <div id="knowledge-preview-result" hidden></div>
+            </form>
+            <h3 id="knowledge-history-title">Usulan dan riwayat (100 terbaru)</h3><div id="knowledge-proposals" class="settings-list knowledge-proposals"></div>
+          </section>
+          <section id="settings-tags-card" hidden>
+            <div class="tags-group-bar"><label for="tags-group">Setup for group</label><select id="tags-group"></select></div>
+            <div class="tags-body">
+              <p class="tags-description">Tags help you categorize and organize your chats. Use them to filter results in Archives, as well as narrow down data in Reports.</p>
+              <h3 id="tags-heading">Manage tags</h3>
+              <div id="tags-toolbar" class="tags-toolbar">
+                <form id="tags-create-form"><label for="tags-name" class="sr-only">Tag</label><input id="tags-name" placeholder="Tag" required maxlength="70" autocomplete="off"><button id="tags-create" class="primary" type="submit">Create tag</button></form>
+                <label class="tags-reminder"><span title="Ingatkan agen ketika menutup chat yang belum diberi tag. Tidak menghalangi penutupan otomatis AI.">&#9432;</span> Remind agents to tag <input id="tags-remind" type="checkbox" role="switch"><span class="tags-switch" aria-hidden="true"></span></label>
+              </div>
+              <p id="tags-error" class="error" role="alert"></p><p id="tags-status" class="muted" role="status"></p>
+              <table class="tags-table" aria-label="Tags Table"><thead><tr><th id="tags-column-name"><button id="tags-sort-name" type="button">Tag</button></th><th id="tags-column-author"><button id="tags-sort-author" type="button">Author</button></th><th id="tags-column-created_at" aria-sort="ascending"><button id="tags-sort-created_at" type="button">Date</button></th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="tags-list"></tbody></table>
+            </div>
+          </section>
+          <section id="settings-office-card" class="settings-card" hidden>
+            <p>Buat kode sekali pakai yang berlaku 10 menit. Masukkan kode di ekstensi Workspace A, pada Daftarkan browser ini. Jangan bagikan kepada pihak lain.</p>
+            <button id="office-create" type="button" class="primary">Buat kode</button>
+            <div id="office-result" hidden>
+              <label for="office-code">Kode pendaftaran</label>
+              <input id="office-code" readonly autocomplete="off" spellcheck="false">
+              <button id="office-copy" type="button">Salin kode</button>
+            </div>
+            <p id="office-feedback" role="status"></p>
+          </section>
+          <section id="settings-chatpage-card" class="settings-card" hidden>
+            <h3>Your chat page</h3><p class="muted">Bagikan tautan untuk langsung membuka form/chat, tanpa launcher. Tautan yang sama berlaku untuk desktop dan mobile.</p>
+            <label for="chatpage-group">Setup for group</label><select id="chatpage-group"></select>
+            <div id="chatpage-links" class="settings-list"></div>
+            <p class="muted">Judul, Welcome message, dan form mengikuti pengaturan widget. Untuk launcher pada website, gunakan Install widget.</p>
+          </section>
+          <section id="settings-access-card" class="settings-card" hidden>
+            <h3>Agents can access the workspace:</h3>
+            <form id="access-form">
+              <label class="checkbox-label"><input id="access-unrestricted" type="radio" name="access-mode" value="unrestricted">without restriction</label>
+              <label class="checkbox-label"><input id="access-restricted" type="radio" name="access-mode" value="restricted" checked>using specific IP addresses</label>
+              <p class="muted">Masukkan satu IP per baris. CIDR dan wildcard IPv4 di bagian akhir didukung, misalnya 112.134.*.*.</p>
+              <p class="settings-actions">Your current IP address: <strong id="access-current-ip"></strong><button id="access-add-ip" type="button">Add IP address</button></p>
+              <label class="sr-only" for="access-ips">Allowed agent IP addresses</label><textarea id="access-ips" rows="8" maxlength="5000"></textarea>
+              <p id="access-sync-status" class="muted" role="status"></p>
+              <p class="muted">Berlaku untuk dashboard dan API agen, bukan widget pelanggan. Simpan menyinkronkan aplikasi dan Cloudflare tanpa restart. IP admin yang sedang dipakai harus tetap diizinkan saat pembatasan aktif.</p>
+              <div class="settings-actions"><button id="save-access" class="primary" type="submit">Save changes</button></div>
+            </form>
+          </section>
+          <section id="settings-timeouts-card" class="settings-card" hidden>
+            <form id="timeouts-form" class="timeouts-form">
+              <label class="checkbox-label"><input id="timeouts-first-response-enabled" type="checkbox">When the agent is not responding for <input id="timeouts-first-response-minutes" type="number" min="1" max="1440" required aria-label="Menit tanpa respons pertama"> minutes, <strong>transfer the visitor to another agent.</strong></label>
+              <p class="muted">Hanya berlaku untuk respons pertama setelah chat ditugaskan, termasuk ke AI. Respons berikutnya boleh lebih lama tanpa transfer.</p>
+              <label class="checkbox-label"><input id="timeouts-inactive-enabled" type="checkbox">When there are no new messages in the chat for <input id="timeouts-inactive-minutes" type="number" min="1" max="1440" required aria-label="Menit sampai inactive"> minutes, <strong>make the chat inactive.</strong></label>
+              <p class="muted">Chat inactive tidak dihitung dalam batas chat bersamaan agen.</p>
+              <label class="checkbox-label"><input id="timeouts-close-enabled" type="checkbox">When there are no new messages in the chat for <input id="timeouts-close-minutes" type="number" min="1" max="1440" required aria-label="Menit sampai chat ditutup"> minutes, <strong>close the chat.</strong></label>
+              <p class="muted">AI tetap dapat menutup lebih awal setelah evaluasi; batas ini adalah penutupan otomatis sistem.</p>
+              <p id="timeouts-status" class="muted" role="status"></p>
+              <div class="settings-actions"><button id="save-timeouts" class="primary" type="submit">Save changes</button><button id="discard-timeouts" class="secondary" type="button">Discard changes</button></div>
+            </form>
+          </section>
+          <section id="settings-groups-card" class="settings-card" hidden><h3>Groups</h3><p class="muted">Grup adalah tujuan routing, bukan pilihan keperluan. ID tetap; mengganti nama tidak memindahkan chat lama.</p><div id="group-list" class="settings-list"></div>
+            <form id="group-form"><h3 id="group-editor-title">Grup baru</h3><label for="group-id">ID grup</label><input id="group-id" required maxlength="64" pattern="[a-z0-9][a-z0-9_\-]*" placeholder="contoh: bantuan-vip"><label for="group-name">Nama grup</label><input id="group-name" required maxlength="80"><div class="settings-actions"><button class="primary">Simpan grup</button><button id="new-group" type="button" class="secondary">Grup baru</button></div></form>
+            <section id="group-logo-panel" class="group-logo-panel" hidden><h3>Logo brand</h3><p class="muted">Logo grup ini dipakai di widget pelanggan dan workspace. PNG, JPG, atau WebP, maksimal 5 MB.</p><img id="group-logo-preview" class="group-logo-preview" alt="" hidden><p id="group-logo-status" class="muted" role="status"></p><form id="group-logo-form"><label for="group-logo-file">Pilih logo</label><input id="group-logo-file" type="file" accept="image/png,image/jpeg,image/webp"><div class="settings-actions"><button id="save-group-logo" type="submit" class="primary">Simpan logo</button><button id="remove-group-logo" type="button" class="secondary">Hapus logo khusus</button></div></form></section>
+          </section>
+          <section id="settings-assignment-card" class="settings-card" hidden><h3>Agent access and chat limit</h3><p class="muted">Menerima chat diatur agen dari workspace. Menyimpan kebijakan mencabut sesi akun tujuan dan mematikan penerimaan otomatis; chat lamanya tetap ada.</p>
+            <form id="policy-form"><label for="policy-agent">Akun agen</label><select id="policy-agent" required></select><fieldset id="policy-groups" class="check-list"><legend>Akses dan keanggotaan grup</legend></fieldset><label for="policy-limit">Kapasitas chat aktif (lintas grup)</label><input id="policy-limit" type="number" required min="1" max="100"><button class="primary">Simpan kebijakan agen</button></form>
+          </section>
+          <section id="settings-widget-card" class="settings-card widget-settings">
+            <div class="settings-widget-selector"><label for="widget-editor">Setup for widget</label><select id="widget-editor"></select></div>
+            <form id="widget-form" novalidate>
+              <div id="settings-widget-customization" data-settings-page="customization" hidden>
+                <h3>Widget identity</h3><p class="muted">Identitas widget dan judul yang dilihat pelanggan. Tema widget standar mengikuti tampilan chat yang telah disediakan.</p>
+                <label for="widget-id">ID widget</label><input id="widget-id" required maxlength="64" pattern="[a-z0-9][a-z0-9_\-]*">
+                <label for="widget-name">Judul widget</label><input id="widget-name" required maxlength="80">
+              </div>
+              <div id="settings-widget-welcome" data-settings-page="welcome" hidden><h3>Welcome screen</h3><label for="widget-greeting">Teks pembuka</label><textarea id="widget-greeting" required maxlength="1000"></textarea></div>
+              <div id="settings-widget-language" data-settings-page="language" hidden>
+                <h3>Welcome your customers</h3>
+                <label for="widget-welcome-message">Welcome message</label><textarea id="widget-welcome-message" maxlength="1000" rows="3"></textarea>
+                <p class="muted">Dikirim otomatis satu kali saat kunjungan chat baru dimulai, termasuk ketika masih antre. Kosongkan untuk menonaktifkan. Ini bukan teks pre-chat pada Welcome screen; perubahan tidak menulis ulang riwayat yang sudah ada.</p>
+              </div>
+              <div id="settings-widget-routing" data-settings-page="routing" hidden>
+                <h3>Widget routing</h3><p class="muted">Tentukan tujuan widget, bukan isi jawaban form. Chat tetap mengikuti ketersediaan AI/agen dan kebijakan routing yang berlaku.</p>
+                <label for="widget-group">Grup bawaan</label><select id="widget-group" required></select>
+                <label class="checkbox-label"><input id="widget-select-group" type="checkbox">Tampilkan pilihan grup tujuan kepada pelanggan</label>
+                <fieldset id="widget-groups" class="check-list" hidden><legend>Grup yang boleh dipilih pelanggan</legend></fieldset>
+              </div>
+              <div id="settings-widget-prechat" data-settings-page="prechat" hidden>
+                <h3>Pre-chat form</h3><p class="muted">ID / Username dan nama tetap wajib. Pilihan keperluan adalah data pelayanan, bukan grup tujuan.</p>
+                <label for="widget-categories">Pilihan keperluan (satu per baris, maksimal 20)</label><textarea id="widget-categories" maxlength="1620"></textarea>
+                <label class="checkbox-label"><input id="widget-category-required" type="checkbox" checked>Keperluan wajib diisi</label>
+                <h4>Pertanyaan tambahan</h4><p class="muted">Maksimal 20 pertanyaan tambahan. Perubahan berlaku untuk kunjungan berikutnya.</p><div id="widget-form-fields"></div><button id="add-widget-field" type="button">Tambah pertanyaan</button>
+              </div>
+              <div id="settings-widget-domains" data-settings-page="domains" hidden>
+                <h3>Trusted domains</h3><label for="widget-origins">Origin website yang diizinkan untuk embed (satu per baris)</label><textarea id="widget-origins" placeholder="https://website-anda.example"></textarea>
+                <p class="muted">Gunakan HTTPS tanpa path atau wildcard. Pengaturan ini mengizinkan embed, bukan membuka allowlist staging atau mengubah aturan Cloudflare.</p>
+              </div>
+              <div id="settings-widget-install" data-settings-page="install">
+                <h3>Install website widget</h3><p class="muted">Pasang snippet pada website yang sudah diizinkan di Security &gt; Trusted domains. Tidak ada perubahan website produksi otomatis.</p>
+                <label for="widget-embed">Snippet pemasangan</label><textarea id="widget-embed" readonly rows="4"></textarea><button id="copy-widget-embed" type="button">Salin snippet</button>
+                <p class="muted">Snippet mengikuti konfigurasi tersimpan. Simpan perubahan sebelum pemasangan. Akses staging tetap dibatasi allowlist IP.</p>
+              </div>
+              <div class="settings-actions"><button id="save-widget" type="submit" class="primary" hidden>Simpan widget</button><a id="widget-preview-link" class="preview-back" href="/" target="_blank" rel="noopener">Buka preview</a></div>
+              <p id="settings-widget-save-note" class="muted" hidden>Simpan widget menyimpan seluruh perubahan widget ini, termasuk draf pada submenu lain.</p>
+            </form>
+          </section>
+          <p class="settings-scope-note muted">Pengaturan OnaxChat ini terpisah dari akun LiveChat produksi. Menu hanya menampilkan fitur yang sudah tersedia.</p>
+        </div>
+      </section>
+    </section>
+    <section id="automate-panel" class="automate-workspace" hidden>
+      <nav class="automate-sidebar" aria-label="Automate">
+        <h2>Automate</h2>
+        <details open><summary>Canned responses</summary><button id="canned-responses-menu" class="selected" type="button" aria-current="page">Responses list</button><button id="open-suggested" type="button" title="Saran lokal dari template yang cocok dengan pesan customer" hidden>Suggested responses</button></details>
+      </nav>
+      <section class="canned-page" aria-label="Canned responses">
+        <header class="canned-page-heading"><button id="canned-back" type="button" class="canned-back" aria-label="Back to responses list" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><h2 id="canned-page-title">Automate</h2></header>
+        <p id="canned-page-error" class="error" role="alert"></p><p id="canned-page-status" class="settings-status" role="status"></p>
+        <div id="canned-browser" class="canned-browser">
+          <div class="canned-group-filter"><label for="canned-group">Setup for group</label><select id="canned-group"></select></div>
+          <details class="canned-help" open><summary>How does it work?<span class="canned-help-show">Show</span><span class="canned-help-hide">Hide</span></summary><div>Ketik <strong>#</strong> di kolom balasan, cari shortcut, lalu pilih respons untuk memasukkannya sebagai draf. Periksa sebelum mengirim.</div></details>
+          <button id="new-canned" class="primary canned-new" type="button"><span aria-hidden="true">+</span> New canned response</button>
+          <div class="canned-list-tools"><div class="canned-sharing-tabs" role="group" aria-label="Response visibility"><button id="canned-all" class="selected" type="button" aria-pressed="true">All</button><button id="canned-shared" type="button" aria-pressed="false">Shared</button><button type="button" disabled title="Private belum tersedia; template dibagikan dalam grup.">Private</button></div><label class="sr-only" for="canned-search">Search canned responses</label><input id="canned-search" type="search" placeholder="Search..." maxlength="100" autocomplete="off"></div>
+          <p id="canned-total" class="canned-total" role="status"></p>
+          <div id="canned-settings-list" class="canned-responses-list"></div>
+        </div>
+        <div id="canned-editor" class="canned-editor" hidden>
+          <form id="canned-form">
+            <div class="canned-editor-body">
+              <div class="canned-sharing-tabs" aria-label="Response visibility"><span class="selected">Shared</span><span class="unavailable" title="Private belum tersedia.">Private</span></div>
+              <p class="canned-sharing-hint">Template tersedia bagi agen sesuai cakupan grup yang dipilih; General berlaku untuk semua grup.</p>
+              <label for="canned-editor-group">Group selection</label><select id="canned-editor-group" required></select>
+              <label for="canned-text">Response text</label><textarea id="canned-text" required maxlength="4000" rows="7" placeholder="Frequently used response..."></textarea>
+              <label for="canned-shortcut">Shortcuts</label><div class="canned-shortcut-field"><span aria-hidden="true">#</span><input id="canned-shortcut" required maxlength="64" pattern="[a-z0-9][a-z0-9_-]*" placeholder="Enter canned response shortcut" aria-label="Enter canned response shortcut"></div>
+              <p class="canned-shortcut-hint">Satu shortcut per respons; huruf kecil, angka, - atau _. Maksimal 4000 karakter untuk isi balasan.</p>
+            </div>
+            <footer class="canned-editor-footer"><button id="save-canned" class="primary">Save</button><button id="cancel-canned" type="button" class="secondary">Cancel</button></footer>
+          </form>
+        </div>
+      </section>
+    </section>
+  </div>
+</div>
+<dialog id="transfer-dialog" class="transfer-dialog" aria-labelledby="transfer-title"><header><h2 id="transfer-title">Transfer chat</h2><button id="transfer-cancel" type="button" class="agent-icon-button" aria-label="Tutup dialog transfer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><p id="transfer-error" class="error" role="alert"></p><label for="transfer-group">Grup tujuan</label><select id="transfer-group"></select><label class="sr-only" for="transfer-search">Cari agen</label><input id="transfer-search" placeholder="Cari agen..." autocomplete="off"><label for="target">Agen tujuan (kosong untuk antrean grup berbeda)</label><select id="target" size="6"></select><label for="transfer-note">Catatan untuk agen penerima (privat)</label><textarea id="transfer-note" maxlength="4000"></textarea><p id="transfer-hint" class="muted"></p><footer><button id="transfer" type="button" class="primary">Transfer</button></footer></dialog>
+<dialog id="close-dialog" class="transfer-dialog" aria-labelledby="close-title"><header><h2 id="close-title">Close and archive</h2></header><p id="close-description"></p><p class="muted">Percakapan akan diakhiri dan dipindahkan ke arsip.</p><p id="close-tag-reminder" class="tag-reminder-notice" hidden>Remember to tag this chat. Kunjungan ini belum diberi tag. Anda dapat membatalkan untuk menambahkan tag terlebih dahulu.</p><p id="close-error" class="error" role="alert"></p><footer><button id="cancel-close" type="button" class="secondary">Batal</button><button id="confirm-close" type="button" class="primary">Close and archive</button></footer></dialog>
+<dialog id="delete-tag-dialog" class="transfer-dialog" aria-labelledby="delete-tag-title"><header><h2 id="delete-tag-title">Delete this tag?</h2></header><p id="delete-tag-description"></p><p class="muted">Tag dihapus dari daftar pilihan grup ini. Tag pada chat dan arsip lama tetap dipertahankan.</p><p id="delete-tag-error" class="error" role="alert"></p><footer><button id="cancel-delete-tag" type="button" class="secondary">Cancel</button><button id="confirm-delete-tag" type="button" class="danger">Delete</button></footer></dialog>
+<dialog id="delete-canned-dialog" class="transfer-dialog" aria-labelledby="delete-canned-title"><header><h2 id="delete-canned-title">Hapus template?</h2></header><p id="delete-canned-description"></p><p id="delete-canned-error" class="error" role="alert"></p><form id="delete-canned-form"><footer><button id="confirm-delete-canned" class="primary">Hapus template</button><button id="cancel-delete-canned" type="button" class="secondary">Batal</button></footer></form></dialog>
+<dialog id="reports-save-dialog" class="transfer-dialog" aria-labelledby="reports-save-title"><h2 id="reports-save-title">Save view</h2><p class="muted">Tersimpan di browser ini untuk akun Anda; bukan di akun LiveChat produksi.</p><form id="reports-save-form"><label for="reports-view-name">View name</label><input id="reports-view-name" maxlength="80" required><p id="reports-save-error" class="error" role="alert"></p><footer><button class="primary">Save</button><button id="reports-save-cancel" class="secondary" type="button">Cancel</button></footer></form></dialog>
+<dialog id="team-info-dialog" class="transfer-dialog" aria-labelledby="team-info-title"><header><h2 id="team-info-title"></h2></header><p id="team-info-message" class="muted"></p><footer><button id="team-info-close" class="secondary" type="button">Close</button></footer></dialog>
+<dialog id="team-create-agent-dialog" class="transfer-dialog" aria-labelledby="team-create-agent-title"><form id="team-create-agent-form" novalidate><h2 id="team-create-agent-title">Add new agent</h2><p class="muted">Akun lokal menggunakan nama dan password, tanpa email. Agen baru memiliki role Agent dan penerimaan chat Off.</p><label for="team-create-agent-name">Nama login</label><input id="team-create-agent-name" maxlength="80" autocomplete="off" required><label for="team-create-agent-password">Password</label><input id="team-create-agent-password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required><label for="team-create-agent-confirm">Ulangi password</label><input id="team-create-agent-confirm" type="password" minlength="12" maxlength="256" autocomplete="new-password" required><p>Pilih minimal satu grup:</p><div id="team-create-agent-groups" class="team-group-members" role="group" aria-label="Grup agen"></div><p class="muted">Bagikan password secara privat. Grup dan batas chat dapat diubah kemudian.</p><p id="team-create-agent-error" class="error" role="alert"></p><footer><button id="team-create-agent-cancel" type="button" class="secondary">Batal</button><button id="team-create-agent-submit" type="submit" class="primary">Buat agen</button></footer></form></dialog>
+<dialog id="team-role-dialog" class="transfer-dialog" aria-labelledby="team-role-title"><form id="team-role-form"><header><h2 id="team-role-title">Ubah role agen</h2></header><p id="team-role-description"></p><p class="muted">Admin memiliki akses seluruh grup dan pengaturan. Perubahan mencabut sesi akun dan mematikan penerimaan chat; agen perlu login lagi. Chat yang sedang ditangani tidak ditutup.</p><p id="team-role-error" class="error" role="alert"></p><footer><button id="team-role-cancel" class="secondary" type="button">Batal</button><button id="team-role-submit" class="primary" type="submit">Ubah role</button></footer></form></dialog>
+<dialog id="team-password-dialog" class="transfer-dialog" aria-labelledby="team-password-title"><form id="team-password-form"><header><h2 id="team-password-title">Reset password akun</h2></header><p id="team-password-target"></p><p class="muted">Sesi browser akun dicabut. Token AI admin tetap aktif; akun biasa berhenti menerima chat. Bagikan password baru secara privat.</p><label for="team-password-new">Password baru</label><input id="team-password-new" type="password" minlength="12" maxlength="256" autocomplete="new-password" required><label for="team-password-confirm">Ulangi password</label><input id="team-password-confirm" type="password" minlength="12" maxlength="256" autocomplete="new-password" required><p id="team-password-error" class="error" role="alert"></p><footer><button id="team-password-cancel" class="secondary" type="button">Batal</button><button id="team-password-submit" class="primary" type="submit">Reset password</button></footer></form></dialog>
+<dialog id="team-login-reset-dialog" class="transfer-dialog" aria-labelledby="team-login-reset-title"><form id="team-login-reset-form"><h2 id="team-login-reset-title">Reset percobaan login</h2><p id="team-login-reset-target"></p><p class="muted">Hapus hitungan gagal dan waktu tunggu akun ini di semua IP. Password, sesi aktif, serta ACC/AI tidak berubah. Tidak membuka akun yang disuspend atau menghapus batas IP akibat percobaan akun lain.</p><p id="team-login-reset-error" class="error" role="alert"></p><footer><button id="team-login-reset-cancel" type="button" class="secondary">Batal</button><button id="team-login-reset-submit" type="submit" class="primary">Reset percobaan login</button></footer></form></dialog>
+<dialog id="team-profile-dialog" class="transfer-dialog" aria-labelledby="team-profile-title"><form id="team-profile-form"><h2 id="team-profile-title">Edit profile</h2><p id="team-profile-login" class="muted"></p><label for="team-profile-name">Nama tampilan</label><input id="team-profile-name" minlength="1" maxlength="80" required><label for="team-profile-photo">Foto (PNG, JPEG, WebP; maksimal 5 MB)</label><input id="team-profile-photo" type="file" accept="image/png,image/jpeg,image/webp"><label><input id="team-profile-remove" type="checkbox"> Hapus foto profil</label><p id="team-profile-error" class="error" role="alert"></p><footer><button id="team-profile-cancel" type="button" class="secondary">Batal</button><button id="team-profile-submit" type="submit" class="primary">Simpan profil</button></footer></form></dialog>
+<dialog id="team-group-dialog" class="transfer-dialog team-group-dialog" aria-labelledby="team-group-title"><form id="team-group-form" novalidate><h2 id="team-group-title">Create a new group</h2><label for="team-group-name">Name</label><input id="team-group-name" maxlength="80" placeholder="e.g. Support team" autocomplete="off" required><label for="team-group-search">Members</label><input id="team-group-search" type="search" maxlength="100" placeholder="Enter a name" autocomplete="off"><div id="team-group-members" class="team-group-members" role="group" aria-label="Members"></div><p id="team-group-ai" class="muted" hidden></p><p class="muted">Group ID dibuat otomatis dari nama dan tidak berubah saat grup diganti nama. Mengeluarkan anggota tidak menutup chat yang sudah selesai; agen yang masih memegang chat grup ini harus menyelesaikan atau mentransfernya dulu.</p><p id="team-group-error" class="error" role="alert"></p><section id="team-group-delete-section" class="team-group-delete" hidden><h3>Delete group</h3><p class="muted">Deleting a group will delete all metrics, tags and canned responses associated with it. Group members and chats started in the group won't be deleted.</p><button id="team-group-delete" type="button" class="secondary">Delete group</button></section><footer><button id="team-group-cancel" type="button" class="secondary">Cancel</button><button id="team-group-submit" type="submit" class="primary">Create</button></footer></form></dialog>
+<dialog id="team-group-delete-dialog" class="transfer-dialog" aria-labelledby="team-group-delete-title"><form id="team-group-delete-form"><h2 id="team-group-delete-title">Delete group?</h2><p class="muted">Deleting a group will delete all metrics, tags and canned responses associated with it. Group members and chats started in the group won't be deleted.</p><p class="muted">Riwayat chat grup tetap ada di Archives. Widget yang memakai grup ini sebagai tujuan bawaan ikut berhenti membuka chat. Grup yang masih dipakai agen AI, satu-satunya pilihan form widget lain, atau masih memiliki chat yang belum ditutup tidak dapat dihapus.</p><p id="team-group-delete-error" class="error" role="alert"></p><footer><button id="team-group-delete-cancel" type="button" class="secondary">Cancel</button><button id="team-group-delete-submit" type="submit" class="primary">Delete</button></footer></form></dialog>
+<dialog id="team-suspension-dialog" class="transfer-dialog" aria-labelledby="team-suspension-title"><form id="team-suspension-form"><h2 id="team-suspension-title">Status akun agen</h2><p id="team-suspension-description"></p><p id="team-suspension-error" class="error" role="alert"></p><footer><button id="team-suspension-cancel" type="button" class="secondary">Batal</button><button id="team-suspension-submit" type="submit" class="primary">Suspend</button></footer></form></dialog>
+<dialog id="traffic-dialog" class="workspace-dialog" aria-labelledby="traffic-title">
+  <header><h2 id="traffic-title">Traffic website</h2><button id="traffic-close" type="button">Tutup</button></header>
+  <p class="muted">Pengunjung aktif dalam 45 detik terakhir; diperbarui setiap 5 detik. Riwayat halaman maksimal 100 per pengunjung, disimpan 7 hari. URL dari browser bukan bukti identitas. Undangan membuka form, lalu mengikuti routing AI/agen yang berlaku.</p>
+  <p id="traffic-error" class="error" role="alert"></p><div id="traffic-list"></div>
+</dialog>
+<dialog id="notification-settings" class="transfer-dialog" aria-labelledby="notification-settings-title">
+  <header><h2 id="notification-settings-title">Notifikasi perangkat ini</h2><button id="notification-settings-close" type="button">Tutup</button></header>
+  <p class="muted">Disimpan per akun di browser ini. Badge pesan belum dibaca tetap aktif. Tiket belum tersedia.</p>
+  <label class="notification-sound">Suara notifikasi <input id="notify-sound" type="checkbox" role="switch" checked></label>
+  <label class="checkbox-label"><input id="notify-repeat" type="checkbox">Ulangi suara selama masih ada pesan belum dibaca</label>
+  <p>Beritahu saya tentang:</p>
+  <label class="checkbox-label"><input id="notify-message" type="checkbox" checked>Pesan dan lampiran baru</label>
+  <label class="checkbox-label"><input id="notify-assignment" type="checkbox" checked>Chat masuk dan transfer kepada saya</label>
+  <label class="checkbox-label"><input id="notify-queue" type="checkbox" checked>Chat menunggu dalam antrean</label>
+  <label class="checkbox-label"><input id="notify-activity" type="checkbox" checked>Aktivitas percakapan lain</label>
+  <label class="checkbox-label"><input id="notify-whisper" type="checkbox" checked>Whisper masuk</label>
+  <label class="checkbox-label"><input id="notify-desktop" type="checkbox" checked>Notifikasi desktop (memerlukan izin browser)</label>
+  <button id="notifications" type="button">Izinkan notifikasi desktop</button>
+  <label for="notify-volume">Volume suara</label><input id="notify-volume" type="range" min="0" max="100" value="50">
+  <button id="test-notification-sound" type="button">Uji suara</button><p id="notification-settings-error" class="error" role="alert"></p>
+</dialog>
+<dialog id="templates-dialog" class="workspace-dialog" aria-labelledby="templates-title">
+  <header><h2 id="templates-title">Template balasan</h2><button id="templates-close" type="button">Tutup</button></header>
+  <p class="muted">Variabel: {{customer_name}}, {{login_id}}, {{agent_name}}, {{group_name}}. Saran memakai pencocokan lokal, bukan panggilan AI. Memilih template hanya mengisi draf, tidak mengirim pesan.</p>
+  <p id="templates-error" class="error" role="alert"></p><p id="templates-status" role="status"></p>
+  <label for="templates-group">Grup</label><select id="templates-group"></select><div id="templates-list"></div>
+  <form id="personal-canned-form"><label for="personal-canned-scope">Cakupan</label><select id="personal-canned-scope"><option value="private">Pribadi</option><option value="shared">Bersama (admin)</option></select><label for="personal-canned-shortcut">Shortcut</label><input id="personal-canned-shortcut" required maxlength="64" pattern="[a-z0-9][a-z0-9_\-]*"><label for="personal-canned-text">Isi balasan</label><textarea id="personal-canned-text" required maxlength="4000"></textarea><button type="submit">Simpan template</button></form>
+  <form id="canned-import-form"><label for="canned-import-file">Impor JSON (array shortcut/text) atau CSV (header shortcut,text), maksimal 200 template / 1 MB</label><input id="canned-import-file" type="file" accept=".json,.csv,application/json,text/csv" required><p class="muted">Impor memakai grup dan cakupan di atas. Shortcut yang sama akan diperbarui secara atomik.</p><button type="submit">Impor dan perbarui template</button></form>
+</dialog>
+<script src="/static/delivery.js"></script><script src="/static/chat-ui.js?v=reactions-readonly-1"></script><script src="/static/canned.js?v=canned-livechat-1"></script><script src="/static/harness.js?v=panel-read-list-4"></script><script src="/static/settings.js?v=panel-read-list-4"></script><script src="/static/reports.js?v=raw-export-admin-1"></script><script src="/static/team.js?v=team-role-label-1"></script><script src="/static/workspace-tools.js?v=notifications-2"></script><script src="/static/agent.js?v=panel-tools-2"></script><script src="/static/chat-interactions.js?v=refresh-notice-1"></script>
+</body></html>

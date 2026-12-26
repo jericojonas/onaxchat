@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Support &amp; Help | Talk to an Agent</title><link rel="icon" type="image/svg+xml" sizes="any" href="/static/favicon.svg"><link rel="stylesheet" href="/static/app.css?v=customer-links-1"></head>
+<body class="customer-page widget-page" data-widget-open="false">
+<noscript><p class="error">JavaScript diperlukan untuk membuka widget.</p></noscript>
+<main id="widget" class="customer-widget" aria-label="Chat bantuan" tabindex="-1" hidden>
+  <header class="widget-header"><span id="brand-avatar" class="avatar">C</span><div><p class="eyebrow">CUSTOMER SERVICE</p><h2 id="widget-title">Bantuan pelanggan</h2></div><button id="minimize" class="widget-minimize" aria-label="Minimalkan chat" title="Minimalkan chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button id="close-chat" class="widget-minimize" type="button" aria-label="Tutup obrolan" title="Tutup obrolan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+  <div class="widget-alerts"><p id="error" class="error" role="alert"></p><p id="sync-error" class="error" role="alert"></p><p id="realtime-status" class="error" role="status">Menghubungkan realtime...</p><button id="reset-chat" class="text-button" hidden>Kembali ke form awal</button><button id="retry-widget" class="text-button" hidden>Muat ulang konfigurasi</button></div>
+  <p id="widget-loading" class="muted widget-loading" role="status">Memuat form bantuan...</p>
+  <section id="start" class="prechat" hidden>
+    <p id="welcome-text" class="welcome-text"></p>
+    <form id="start-form">
+      <label for="login-id">ID / Username <span aria-hidden="true">*</span></label><input id="login-id" required maxlength="80" autocomplete="off" placeholder="Masukkan ID / Username Anda">
+      <div id="category-field"><label id="category-label" for="category">Keperluan yang bisa kami bantu</label><select id="category"></select></div>
+      <div id="group-field" hidden><label for="group">Grup tujuan <span aria-hidden="true">*</span></label><select id="group"><option value="">Pilih grup tujuan</option></select></div>
+      <div id="custom-fields"></div>
+      <button class="primary wide">Mulai obrolan</button>
+    </form>
+  </section>
+  <section id="chat" class="widget-conversation" hidden>
+    <details id="history-controls" class="widget-history-bar" hidden><summary>Riwayat</summary><div id="conversation-history" hidden><label for="conversation-select">Riwayat percakapan</label><select id="conversation-select"></select></div><div id="thread-history" hidden><label for="thread-select">Riwayat kunjungan</label><select id="thread-select"></select></div></details>
+    <button id="latest-unread" class="latest-unread" hidden>Pesan terbaru</button>
+    <p id="status" class="widget-status" role="status"></p><div id="messages" class="messages" aria-label="Riwayat pesan" tabindex="0"></div>
+    <p id="typing-status" class="typing-status" role="status" aria-live="polite"></p>
+    <div class="customer-composer">
+      <form id="image-form" class="attachment-preview" hidden>
+        <input id="image" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" hidden>
+        <img id="attachment-image" alt="Preview gambar sebelum dikirim">
+        <div class="attachment-info"><strong id="attachment-name"></strong><span id="attachment-size" class="muted"></span><span class="muted">Teks tetap sebagai draf; lampiran dikirim terpisah.</span></div>
+        <button id="cancel-image" class="widget-icon-button" type="button" aria-label="Batalkan lampiran" title="Batalkan lampiran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </form>
+      <form id="message-form" class="widget-message-form">
+        <button id="attach-image" class="widget-icon-button" type="button" aria-label="Lampirkan gambar, PDF, atau video" aria-describedby="image-help" title="Lampirkan gambar, PDF, atau video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 7-7a2 2 0 0 1 3 3l-8 8a4 4 0 0 1-6-6l9-9a6 6 0 0 1 8 8l-9 9"/></svg></button>
+        <button id="emoji-toggle" class="widget-icon-button emoji-toggle" type="button" aria-label="Pilih emoji" title="Pilih emoji">☺</button>
+        <label class="sr-only" for="message">Pesan</label><textarea id="message" rows="1" maxlength="4000" required placeholder="Tulis pesan Anda..." aria-describedby="message-help" title="Enter untuk mengirim; Shift + Enter untuk baris baru"></textarea>
+        <button id="send" class="primary widget-icon-button widget-send-button" type="submit" title="Kirim pesan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8Z M7 12h14"/></svg><span id="send-label" class="sr-only">Kirim pesan</span></button>
+        <span id="image-help" class="sr-only">PNG, JPEG, WebP, PDF, atau video MP4, MOV, WebM, maksimal 10 MB. Pilih satu lampiran, atau tempel/seret ke kolom pesan.</span>
+        <span id="message-help" class="sr-only">Enter untuk mengirim, Shift + Enter untuk baris baru.</span>
+        <p id="attachment-status" class="attachment-status muted" role="status" aria-live="polite"></p>
+      </form>
+      <button id="new-chat" class="primary wide" hidden>Mulai kunjungan baru</button>
+    </div>
+  </section>
+</main>
+<dialog id="customer-close-dialog" class="transfer-dialog" aria-labelledby="customer-close-title"><header><h2 id="customer-close-title">Tutup obrolan?</h2></header><p>Obrolan akan diakhiri untuk Anda dan agen. Riwayat tetap tersimpan.</p><p id="customer-close-error" class="error" role="alert"></p><footer><button id="customer-close-cancel" class="secondary" type="button">Batal</button><button id="customer-close-confirm" class="primary" type="button">Tutup obrolan</button></footer></dialog>
+<p id="launcher-status" class="launcher-status error" role="alert"></p>
+<button id="launcher" class="widget-launcher" type="button" aria-label="Buka chat bantuan" aria-expanded="false" aria-controls="widget" title="Buka chat bantuan"><svg class="launcher-chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-7l-7 3V7a3 3 0 0 1 2-3Z"/><path d="M8 9h8M8 13h5"/></svg><svg class="launcher-close-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span id="customer-unread" class="launcher-count" aria-hidden="true" hidden></span></button>
+<script src="/static/delivery.js"></script><script src="/static/chat-ui.js?v=customer-links-1"></script><script src="/static/widget-tools.js"></script><script src="/static/customer.js?v=ipv4-probe-1"></script><script src="/static/chat-interactions.js"></script>
+</body></html>
