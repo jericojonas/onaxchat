@@ -127,4 +127,4 @@ Bug reports, suggestions, and pull requests are welcome through [GitHub Issues](
 
 ## License
 
-OnaxChat is licensed under the [GNU GPL-3.0-only](LICENSE). GPLv3 includes source-code requirements when distributing the program or modified versions. Unlike AGPLv3, GPLv3 does not require making source code available solely because users interact with the program over a network. Read the full [LICENSE](LICENSE); this summary is not legal advice. See [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES) for dependency attributions.
+OnaxChat is licensed under the [GNU AGPL-3.0-only](LICENSE). AGPLv3 has specific terms for modified versions that enable remote network interaction, including an obligation to offer the Corresponding Source to users interacting with them. Read the full [LICENSE](LICENSE); this summary is not legal advice. See [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES) for dependency attributions.
