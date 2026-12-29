@@ -127,4 +127,4 @@ Laporan bug, saran, dan pull request dipersilakan melalui [GitHub Issues](https:
 
 ## Lisensi
 
-OnaxChat dilisensikan di bawah [GNU AGPL-3.0](LICENSE). AGPL-3.0 memiliki ketentuan khusus untuk versi yang dimodifikasi dan memungkinkan interaksi jarak jauh melalui jaringan, termasuk kewajiban menawarkan Corresponding Source kepada pengguna yang berinteraksi dengannya. Baca [LICENSE](LICENSE) untuk ketentuan lengkap; ringkasan ini bukan nasihat hukum. Lihat [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES) untuk atribusi dependensi.
+OnaxChat dilisensikan di bawah [GNU GPL-3.0-only](LICENSE). Ketika mendistribusikan program atau versi modifikasinya, GPLv3 memiliki ketentuan mengenai penyediaan source code. Tidak seperti AGPLv3, GPLv3 tidak mewajibkan penyediaan source code hanya karena pengguna berinteraksi dengan program melalui jaringan. Baca [LICENSE](LICENSE) untuk ketentuan lengkap; ringkasan ini bukan nasihat hukum. Lihat [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES) untuk atribusi dependensi.

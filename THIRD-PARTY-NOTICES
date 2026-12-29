@@ -10,7 +10,7 @@ vendored in this repository. Their declared licenses are:
 - tzfpy: MIT
 - tzdata (installed by the `tzfpy[tzdata]` requirement): Apache-2.0
 
-These licenses are compatible with the project's GNU AGPL-3.0 license. The
+These licenses are compatible with the project's GNU GPL-3.0 license. The
 requirements file does not lock exact versions; review upstream license
 metadata again when changing dependency constraints or upgrading packages.
 Package managers also install transitive dependencies, which remain subject to
