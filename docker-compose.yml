@@ -1,0 +1,91 @@
+name: onaxchat-demo
+
+x-image: &image onaxchat-demo-compose:latest
+
+x-hardening: &hardening
+  image: *image
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  # Sekali jalan: siapkan volume dan unduh database lokasi IP.
+  init:
+    build: .
+    image: *image
+    user: root
+    command: ["python", "demo_setup.py"]
+    volumes:
+      - demo-data:/demo
+      - geoip:/geoip
+    networks: [edge]
+
+  app:
+    <<: *hardening
+    command: ["python", "-m", "uvicorn", "demo_gateway:app", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    environment:
+      CHAT_DEMO_HOST: ${CHAT_DEMO_HOST:?isi CHAT_DEMO_HOST di .env}
+      CHAT_DEMO_TURNSTILE_SITE_KEY: ${CHAT_DEMO_TURNSTILE_SITE_KEY:?isi di .env}
+      CHAT_DEMO_TURNSTILE_SECRET: ${CHAT_DEMO_TURNSTILE_SECRET:?isi di .env}
+      CHAT_DEMO_TRUSTED_PROXY_IPS: ${DEMO_SUBNET_PREFIX:-172.31.250}.2
+      CHAT_DEMO_DATA_DIR: /demo/sessions
+      CHAT_DATABASE: /tmp/unused-chat.sqlite3
+      CHAT_GEOIP_DATABASE: /geoip/dbip-city-lite.mmdb
+      PYTHONDONTWRITEBYTECODE: "1"
+    extra_hosts:
+      - "challenges.cloudflare.com:${DEMO_SUBNET_PREFIX:-172.31.250}.4"
+    volumes:
+      - demo-data:/demo
+      - geoip:/geoip:ro
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m"]
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 128
+    networks:
+      demo:
+        ipv4_address: ${DEMO_SUBNET_PREFIX:-172.31.250}.3
+        aliases: [onaxchat-demo]
+
+  # Satu-satunya jalan keluar untuk app: verifikasi Turnstile.
+  turnstile-relay:
+    <<: *hardening
+    command: ["python", "turnstile_relay.py", "${DEMO_SUBNET_PREFIX:-172.31.250}.4"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    mem_limit: 64m
+    networks:
+      demo:
+        ipv4_address: ${DEMO_SUBNET_PREFIX:-172.31.250}.4
+      edge:
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?isi TUNNEL_TOKEN di .env}
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [app]
+    networks:
+      demo:
+        ipv4_address: ${DEMO_SUBNET_PREFIX:-172.31.250}.2
+      edge:
+
+networks:
+  demo:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${DEMO_SUBNET_PREFIX:-172.31.250}.0/24
+  edge:
+
+volumes:
+  demo-data:
+  geoip:

@@ -39,6 +39,10 @@ class GeoLocationTests(unittest.TestCase):
             self.assertEqual(locator.lookup(address)["status"], "unsupported")
         reader.get.assert_not_called()
         self.assertEqual(GeoLocator(None).lookup("8.8.8.8")["status"], "not_configured")
+        locator.allow_ipv6 = True
+        self.assertEqual(locator.lookup("::1")["status"], "non_public")
+        locator.lookup("2606:4700::1111")
+        reader.get.assert_called_once_with("2606:4700::1111")
 
     def test_missing_records_and_invalid_coordinates_do_not_invent_city_pin_or_timezone(self):
         locator, reader = self.locator(None)

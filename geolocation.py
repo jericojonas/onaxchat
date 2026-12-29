@@ -22,6 +22,8 @@ def _coordinate(value: object, limit: float) -> float | None:
 
 
 class GeoLocator:
+    allow_ipv6 = False
+
     def __init__(self, path: Path | None):
         self.reader = maxminddb.open_database(str(path)) if path is not None else None
         if self.reader is not None and self.reader.metadata().database_type != "DBIP-City-Lite":
@@ -34,7 +36,7 @@ class GeoLocator:
 
     def lookup(self, address: str) -> dict[str, object]:
         ip = ip_address(address)
-        if ip.version != 4:
+        if ip.version != 4 and not self.allow_ipv6:
             return {"status": "unsupported"}
         if not ip.is_global or ip.is_multicast or ip.is_reserved:
             return {"status": "non_public"}

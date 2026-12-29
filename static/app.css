@@ -1283,3 +1283,6 @@ h3 { font-size: 14px; }
 .harness-result { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; padding: 10px; border: 1px solid var(--edge); border-radius: 5px; font-size: 12px; }
 .harness-status { color: var(--view-text); font-weight: 600; }
 .harness-runs { margin-top: 24px; }
+
+[data-public-demo="true"] #attach-image { display: none !important; }
+[data-public-demo="true"] .widget-message-form { grid-template-columns: 32px minmax(0, 1fr) 40px; }

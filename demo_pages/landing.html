@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OnaxChat — Open-source live chat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23008f85'/%3E%3Ccircle cx='12' cy='12' r='7.25' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3' stroke='white' stroke-linecap='round' stroke-width='2'/%3E%3C/svg%3E">
+<style>{{STYLE}}</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="wordmark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#008f85"/><circle cx="12" cy="12" r="7.25" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke="#fff" stroke-linecap="round" stroke-width="2"/></svg>OnaxChat</span>
+  <a class="source" href="https://github.com/jericojonas/onaxchat" rel="noopener noreferrer" target="_blank">GitHub ↗</a>
+  <div class="languages" role="group" aria-label="Language / Bahasa">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="id" aria-pressed="false">ID</button>
+  </div>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <p class="eyebrow" data-i18n="eyebrow">Open source · Self-hosted</p>
+    <h1 data-i18n="title">Live chat for customer support, on your own server.</h1>
+    <p class="lead" data-i18n="lead">OnaxChat helps teams support customers through a website widget and an agent inbox. It focuses on a clean, straightforward experience, with AI options you configure yourself.</p>
+    <ul class="tags">
+      <li data-i18n="tagFee">No per-agent license fee</li>
+      <li>AGPL-3.0</li>
+      <li data-i18n="tagAi">AI is optional</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="demoTitle">Try the live demo</h2>
+    <p class="muted" data-i18n="demoText">You get a private sandbox to try both the customer and the agent side. No sign-up needed.</p>
+    <div id="turnstile" data-sitekey="{{SITE_KEY}}"></div>
+    <button id="start-demo" class="button" type="button" data-i18n="start">Start demo</button>
+    <button id="join-demo" class="button" type="button" data-i18n="join" hidden>Join this demo</button>
+    <p id="status" role="status"></p>
+    <div id="result" hidden>
+      <div class="actions">
+        <a id="site-link" class="button wide" target="_blank" rel="noopener" data-i18n="site">Open example website with widget</a>
+        <a id="customer-link" class="button outline" target="_blank" rel="noopener" data-i18n="customer">Customer chat page</a>
+        <a id="agent-link" class="button outline" target="_blank" rel="noopener" data-i18n="agent">Open agent side (admin)</a>
+      </div>
+      <div class="credential"><div><span data-i18n="username">Admin username</span><code id="agent-name"></code></div><button type="button" class="copy" data-copy="agent-name" data-i18n="copy">Copy</button></div>
+      <div class="credential"><div><span data-i18n="password">Admin password</span><code id="agent-password"></code></div><button type="button" class="copy" data-copy="agent-password" data-i18n="copy">Copy</button></div>
+      <p class="muted"><a id="sandbox-link" data-i18n="manage">Instructions, phone link and end demo</a></p>
+    </div>
+    <p class="muted" data-i18n="limits">Demo data is deleted after 30 minutes of inactivity, 2 hours at most. File attachments are disabled, and the chat app itself is currently in Indonesian. Please do not enter real personal data.</p>
+  </div>
+</div>
+
+<section class="band"><div class="wrap">
+  <h2 data-i18n="featuresTitle">What is included</h2>
+  <p class="muted" data-i18n="featuresText">Features of the full product. External AI is not connected in this demo.</p>
+  <div class="grid">
+    <article class="feature"><h3 data-i18n="widgetTitle">Customer widget</h3><p data-i18n="widgetText">Widgets per site or group, customizable pre-chat forms, conversation history, image, PDF and video attachments, and shareable chat pages.</p></article>
+    <article class="feature"><h3 data-i18n="inboxTitle">Agent inbox</h3><p data-i18n="inboxText">Real-time inbox with search and filters, assignment, transfer and supervision, tags, internal notes, canned responses, teams and roles.</p></article>
+    <article class="feature"><h3 data-i18n="reportTitle">Reporting</h3><p data-i18n="reportText">Incoming and missed chats, queues, response times and duration, agent performance, and CSV export.</p></article>
+    <article class="feature"><h3 data-i18n="aiTitle">Optional AI</h3><p data-i18n="aiText">Gemini, OpenAI or Qwen with a Knowledge Base and handoff to human agents. You bring your own API key, and agents stay in control.</p></article>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 data-i18n="whyTitle">Why OnaxChat</h2>
+  <p class="lead" data-i18n="whyText">Paid live chat services can get expensive, especially when every agent is charged and AI adds its own fees. Some free alternatives lack features needed for daily support work. OnaxChat is a self-hostable, open-source alternative with practical support workflows. Onax means “On Axis”, and the O also stands for open source.</p>
+  <p class="muted" data-i18n="whyNote">Self-hosting does not mean zero cost: servers, domains, backups and third-party API usage may still cost money.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">OnaxChat · <a href="https://github.com/jericojonas/onaxchat" rel="noopener noreferrer" target="_blank" data-i18n="sourceCode">Source code on GitHub</a> · <a href="https://github.com/jericojonas/onaxchat/blob/main/LICENSE" rel="noopener noreferrer" target="_blank">GNU AGPL-3.0</a></div></footer>
+
+<script>{{COMMON}}</script>
+<script>
+const indonesian={
+  eyebrow:'Open source · Dipasang di server sendiri',
+  title:'Live chat untuk layanan pelanggan, di server Anda sendiri.',
+  lead:'OnaxChat membantu tim melayani pelanggan lewat widget website dan inbox agent. Fokusnya pada pengalaman yang rapi dan mudah, dengan opsi AI yang Anda atur sendiri.',
+  tagFee:'Tanpa biaya lisensi per agent',
+  tagAi:'AI bersifat opsional',
+  demoTitle:'Coba demo langsung',
+  demoText:'Anda mendapat sandbox pribadi untuk mencoba sisi customer dan agent. Tanpa perlu mendaftar.',
+  start:'Mulai demo',
+  customer:'Halaman chat customer',
+  site:'Buka contoh website dengan widget',
+  agent:'Buka sisi agent (admin)',
+  username:'Username admin',
+  password:'Password admin',
+  copy:'Salin',
+  manage:'Petunjuk, link untuk HP, dan akhiri demo',
+  join:'Gabung ke demo ini',
+  limits:'Data demo dihapus setelah 30 menit tidak aktif, maksimal 2 jam. Lampiran file dinonaktifkan. Jangan masukkan data pribadi asli.',
+  featuresTitle:'Fitur yang tersedia',
+  featuresText:'Fitur produk lengkap. AI eksternal tidak dihubungkan di demo ini.',
+  widgetTitle:'Widget customer',
+  widgetText:'Widget per situs atau grup, form pra-chat yang bisa diatur, riwayat percakapan, lampiran gambar, PDF dan video, serta halaman chat yang bisa dibagikan.',
+  inboxTitle:'Inbox agent',
+  inboxText:'Inbox real-time dengan pencarian dan filter, penugasan, transfer dan supervisi, tag, catatan internal, balasan cepat, tim dan peran.',
+  reportTitle:'Laporan',
+  reportText:'Chat masuk dan terlewat, antrean, waktu respons dan durasi, kinerja agent, serta ekspor CSV.',
+  aiTitle:'AI opsional',
+  aiText:'Gemini, OpenAI, atau Qwen dengan Knowledge Base dan pengalihan ke agent manusia. Anda memakai API key sendiri, dan kendali tetap di tangan agent.',
+  whyTitle:'Kenapa OnaxChat',
+  whyText:'Layanan live chat berbayar bisa mahal, apalagi jika setiap agent dikenai biaya dan AI menambah biaya lagi. Sebagian alternatif gratis belum punya fitur untuk pekerjaan support sehari-hari. OnaxChat adalah alternatif open source yang bisa dipasang sendiri dengan alur support yang praktis. Onax berarti “On Axis”, dan huruf O juga mewakili open source.',
+  whyNote:'Memasang sendiri bukan berarti tanpa biaya: server, domain, backup, dan pemakaian API pihak ketiga tetap bisa berbayar.',
+  sourceCode:'Kode sumber di GitHub'
+};
+const messages={
+  en:{preparing:'Preparing your sandbox…',ready:'Your sandbox is ready.',active:'Your sandbox is still active.',ended:'Demo ended and its data was deleted.',
+    verify_failed:'Anti-bot verification failed. Please try again.',verify_unavailable:'Anti-bot verification is unavailable. Please try again later.',
+    rate_limit:'You have reached the demo limit. Please try again later.',full:'All demo sandboxes are in use. Please try again shortly.',
+    widget:'Anti-bot verification could not load. Please reload the page.',failed:'Could not create a sandbox. Please try again later.',
+    invited:'You were invited to a demo sandbox.',gone:'That demo sandbox has ended.',expired:'Start a demo first; your previous sandbox may have ended.'},
+  id:{preparing:'Menyiapkan sandbox…',ready:'Sandbox siap.',active:'Sandbox Anda masih aktif.',ended:'Demo diakhiri dan datanya sudah dihapus.',
+    verify_failed:'Verifikasi anti-bot gagal. Coba lagi.',verify_unavailable:'Verifikasi anti-bot sedang tidak tersedia. Coba lagi nanti.',
+    rate_limit:'Batas pembuatan demo tercapai. Coba lagi nanti.',full:'Semua sandbox demo sedang digunakan. Coba lagi beberapa saat.',
+    widget:'Verifikasi anti-bot gagal dimuat. Muat ulang halaman.',failed:'Tidak dapat membuat sandbox. Coba lagi nanti.',
+    invited:'Anda diundang ke sandbox demo.',gone:'Sandbox demo tersebut sudah berakhir.',expired:'Mulai demo dulu; sandbox sebelumnya mungkin sudah berakhir.'}
+};
+const button=document.getElementById('start-demo');
+const status=document.getElementById('status');
+const box=document.getElementById('turnstile');
+const siteKey=box.dataset.sitekey;
+const joinButton=document.getElementById('join-demo');
+const invite=(location.hash.match(/^#join=([0-9a-f]{32})$/)||[])[1];
+let token='',widget=null,active=Boolean(invite),message='',sandboxUrl='';
+button.disabled=Boolean(siteKey);
+const say=key=>{message=key;status.textContent=key?messages[lang][key]:'';};
+const retry=()=>{token='';if(widget!==null)turnstile.reset(widget);button.disabled=Boolean(siteKey);};
+function renderTurnstile(){
+  if(active||!siteKey||!window.turnstile)return;
+  if(widget!==null)turnstile.remove(widget);
+  token='';button.disabled=true;
+  widget=turnstile.render(box,{sitekey:siteKey,action:'start-demo',language:lang,size:'flexible',
+    callback:value=>{token=value;button.disabled=active;},
+    'expired-callback':()=>{token='';button.disabled=true;},
+    'error-callback':()=>{token='';button.disabled=true;say('widget');}});
+}
+const linkSandbox=()=>{if(sandboxUrl)document.getElementById('sandbox-link').href=sandboxUrl+'?lang='+lang;};
+const show=(data,key)=>{
+  active=true;button.hidden=true;box.hidden=true;sandboxUrl=data.sandbox_url;
+  document.getElementById('site-link').href=data.site_url;
+  document.getElementById('customer-link').href=data.customer_url;
+  document.getElementById('agent-link').href=data.agent_url;
+  document.getElementById('agent-name').textContent=data.agent_name;
+  document.getElementById('agent-password').textContent=data.agent_password;
+  document.getElementById('result').hidden=false;
+  linkSandbox();say(key);
+  // Clear-Site-Data ikut menghapus pilihan bahasa.
+  try{localStorage.setItem('demo-lang',lang);}catch(error){}
+};
+button.addEventListener('click',async()=>{
+  button.disabled=true;say('preparing');
+  try{
+    const response=await fetch('/api/demo/sessions',{method:'POST',headers:{'cf-turnstile-response':token}});
+    const data=await response.json();
+    if(!response.ok){say(messages.en[data.code]?data.code:'failed');retry();return;}
+    show(data,'ready');
+  }catch(error){say('failed');retry();}
+});
+setupCopyButtons();
+setupLanguage(indonesian,()=>{
+  say(message);linkSandbox();
+  if(widget!==null)renderTurnstile();
+});
+joinButton.addEventListener('click',async()=>{
+  joinButton.disabled=true;say('preparing');
+  try{
+    const response=await fetch('/api/demo/sessions/join',{method:'POST',
+      headers:{'content-type':'application/json'},body:JSON.stringify({id:invite})});
+    const data=await response.json();
+    if(!response.ok){say(messages.en[data.code]?data.code:'failed');joinButton.disabled=false;return;}
+    history.replaceState(null,'','/');joinButton.hidden=true;
+    show(data,'ready');
+  }catch(error){say('failed');joinButton.disabled=false;}
+});
+// Link undangan bisa dibuka di tab yang sudah menampilkan halaman ini.
+window.addEventListener('hashchange',()=>location.reload());
+const query=new URLSearchParams(location.search);
+if(query.has('ended'))say('ended');
+if(query.has('expired'))say('expired');
+if(invite){
+  button.hidden=true;box.hidden=true;joinButton.hidden=false;say('invited');
+}else fetch('/api/demo/sessions/current').then(async response=>{
+  if(response.status===200)show(await response.json(),'active');
+}).catch(()=>{});
+</script>
+{{TURNSTILE}}
+</body>
+</html>

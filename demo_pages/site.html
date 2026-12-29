@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Northwind Store — example website</title>
+<style>{{STYLE}}
+.demo-note{background:#1d2b2a;color:#fff;font-size:.875rem;padding:10px 20px;text-align:center}
+.demo-note a{color:#8fe3da}
+.mobile-note{display:none}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:24px 0 160px}
+.product{background:#fff;border:1px solid #dde5e4;border-radius:12px;padding:20px}
+.swatch{height:120px;border-radius:8px;margin-bottom:12px;background:linear-gradient(135deg,#cfeae6,#eef6f5)}
+.shop{max-width:960px;margin:0 auto;padding:0 20px}
+/* Sama dengan syarat di static/embed.js: launcher hanya tampil di desktop. */
+@media (max-width:1023px),(pointer:coarse){.mobile-note{display:block}.desktop-note{display:none}}
+</style>
+</head>
+<body>
+<div class="demo-note">
+  <span data-i18n="note">Example website with the OnaxChat widget installed. The shop and products are fictional.</span>
+  <a href="/sandbox" data-i18n="back">Back to sandbox</a>
+</div>
+<header><div class="wrap">
+  <span class="wordmark">Northwind Store</span>
+  <div class="languages" role="group" aria-label="Language / Bahasa">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="id" aria-pressed="false">ID</button>
+  </div>
+</div></header>
+<main class="shop">
+  <h1 data-i18n="title">Everyday gear for your desk</h1>
+  <p class="desktop-note" data-i18n="desktop">Click the chat button at the bottom right to talk to support, then reply from the agent side.</p>
+  <p class="mobile-note"><span data-i18n="mobile">The floating launcher only appears on desktop screens.</span> <a href="/chat/demo" data-i18n="chatPage">Open the chat page instead</a></p>
+  <div class="products">
+    <article class="product"><div class="swatch"></div><h3 data-i18n="p1">Desk lamp</h3><p class="muted">Rp 249.000</p></article>
+    <article class="product"><div class="swatch"></div><h3 data-i18n="p2">Notebook set</h3><p class="muted">Rp 89.000</p></article>
+    <article class="product"><div class="swatch"></div><h3 data-i18n="p3">Laptop stand</h3><p class="muted">Rp 319.000</p></article>
+  </div>
+</main>
+<script>{{COMMON}}</script>
+<script>
+setupLanguage({
+  note:'Contoh website yang dipasangi widget OnaxChat. Toko dan produknya fiktif.',
+  back:'Kembali ke sandbox',
+  title:'Perlengkapan meja kerja sehari-hari',
+  desktop:'Klik tombol chat di kanan bawah untuk menghubungi support, lalu balas dari sisi agent.',
+  mobile:'Launcher mengambang hanya tampil di layar desktop.',
+  chatPage:'Buka halaman chat saja',
+  p1:'Lampu meja',
+  p2:'Set buku catatan',
+  p3:'Dudukan laptop'
+},()=>{});
+</script>
+<script defer src="/static/embed.js" data-widget="demo"></script>
+</body>
+</html>

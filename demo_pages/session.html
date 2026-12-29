@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OnaxChat — Demo sandbox</title>
+<style>{{STYLE}}</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="wordmark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#008f85"/><circle cx="12" cy="12" r="7.25" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke="#fff" stroke-linecap="round" stroke-width="2"/></svg>OnaxChat</span>
+  <div class="languages" role="group" aria-label="Language / Bahasa">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="id" aria-pressed="false">ID</button>
+  </div>
+</div></header>
+
+<main class="narrow card">
+  <h1 data-i18n="title">Your demo sandbox</h1>
+  <p class="muted" data-i18n="intro">This data is private to your sandbox. It is deleted automatically after inactivity or when you end the demo. File attachments are disabled.</p>
+  <ol>
+    <li data-i18n="step1">Open the example website and send a message through the widget (desktop), or use the chat page.</li>
+    <li data-i18n="step2">Open the agent side and sign in with the admin account below.</li>
+    <li data-i18n="step3">Take the chat and reply. The customer panel shows the estimated IP location.</li>
+    <li data-i18n="step4">Open “Atur” (Settings) in the left bar to try widget, forms, routing, groups and security settings.</li>
+    <li data-i18n="step5">Agent photo: Tim (Team) → click your name → “···” → Edit profile. Brand logo: Atur → Groups → click “Demo Support” → Logo brand, below the form.</li>
+  </ol>
+  <div class="actions">
+    <a class="button wide" href="{{SITE_URL}}" target="_blank" rel="noopener" data-i18n="site">Open example website with widget</a>
+    <a class="button outline" href="{{CUSTOMER_URL}}" target="_blank" rel="noopener" data-i18n="customer">Customer chat page</a>
+    <a class="button outline" href="{{AGENT_URL}}" target="_blank" rel="noopener" data-i18n="agent">Open agent side (admin)</a>
+  </div>
+  <div class="credential"><div><span data-i18n="username">Admin username</span><code id="agent-name">{{AGENT_NAME}}</code></div><button type="button" class="copy" data-copy="agent-name" data-i18n="copy">Copy</button></div>
+  <div class="credential"><div><span data-i18n="password">Admin password</span><code id="agent-password">{{AGENT_PASSWORD}}</code></div><button type="button" class="copy" data-copy="agent-password" data-i18n="copy">Copy</button></div>
+  <div class="credential"><div><span data-i18n="invite">Link for another browser or phone</span><code id="invite-url">{{INVITE_URL}}</code></div><button type="button" class="copy" data-copy="invite-url" data-i18n="copy">Copy</button></div>
+  <p class="muted" data-i18n="inviteNote">To play the customer separately, open this link in a private window or on your phone. Anyone who has it can use your sandbox.</p>
+  <div class="end">
+    <button id="end-demo" class="button danger" type="button" data-i18n="end">End and delete demo</button>
+    <p id="status" role="status"></p>
+  </div>
+</main>
+
+<script>{{COMMON}}</script>
+<script>
+const button=document.getElementById('end-demo');
+const status=document.getElementById('status');
+let failed=false;
+const showStatus=()=>{status.textContent=failed?(lang==='id'?'Demo belum dapat diakhiri. Coba lagi.':'Could not end the demo. Please try again.'):'';};
+button.addEventListener('click',async()=>{
+  button.disabled=true;failed=false;showStatus();
+  const response=await fetch('/__demo/end',{method:'POST'}).catch(()=>null);
+  if(response&&response.ok)location.replace('/?ended=1&lang='+lang);
+  else{button.disabled=false;failed=true;showStatus();}
+});
+setupCopyButtons();
+setupLanguage({
+  title:'Sandbox demo Anda',
+  intro:'Data ini khusus untuk sandbox Anda. Data dihapus otomatis setelah tidak aktif atau saat demo diakhiri. Lampiran file dinonaktifkan.',
+  step1:'Buka contoh website lalu kirim pesan lewat widget (desktop), atau pakai halaman chat.',
+  step2:'Buka sisi agent dan masuk dengan akun admin di bawah.',
+  step3:'Ambil chat tersebut lalu balas. Panel pelanggan menampilkan perkiraan lokasi IP.',
+  step4:'Buka “Atur” di bilah kiri untuk mencoba setting widget, form, routing, grup, dan keamanan.',
+  step5:'Foto agent: Tim → klik nama Anda → “···” → Edit profile. Logo brand: Atur → Groups → klik “Demo Support” → Logo brand, di bawah form.',
+  customer:'Halaman chat customer',
+  site:'Buka contoh website dengan widget',
+  agent:'Buka sisi agent (admin)',
+  username:'Username admin',
+  password:'Password admin',
+  copy:'Salin',
+  invite:'Link untuk browser lain atau HP',
+  inviteNote:'Untuk memerankan customer secara terpisah, buka link ini di jendela private atau di HP. Siapa pun yang punya link ini bisa memakai sandbox Anda.',
+  end:'Akhiri dan hapus demo'
+},showStatus);
+</script>
+</body>
+</html>

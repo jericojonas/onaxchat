@@ -632,6 +632,7 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
                customer_alias_origins: tuple[str, ...] = (),
                monitor_ip: str | None = None, monitor_backup_marker: Path | None = None,
                access_cloudflare: Cloudflare | None = None, office_issuer_key: str | None = None,
+               trusted_proxy_ips: tuple[str, ...] = (), public_demo: bool = False,
                ipv4_edge_origin: str | None = None, ipv4_edge_key: str = "",
                knowledge_enabled: bool = False, knowledge_source: Path | None = None,
                knowledge_document_enabled: bool = False,
@@ -673,6 +674,15 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
     customer_alias_hosts = set()
     customer_origins: set[str] = set()
     networks = tuple(ip_network(value) for value in allowed_ips)
+    try:
+        trusted_proxy_hosts = frozenset(str(ip_address(value)) for value in trusted_proxy_ips)
+    except ValueError as exc:
+        raise ValueError("Proxy tepercaya harus berupa alamat IP literal.") from exc
+    if public_demo and (
+            public_origin is None or not trusted_proxy_hosts or allowed_ips or access_cloudflare is not None
+            or customer_alias_origins or ipv4_edge_origin is not None or monitor_ip is not None
+            or any(not ip_address(value).is_private for value in trusted_proxy_hosts)):
+        raise ValueError("Demo publik memerlukan origin HTTPS, proxy privat tepercaya, dan tanpa allowlist ingress.")
     monitor_address = ip_address(monitor_ip) if monitor_ip is not None else None
     if monitor_address is not None and (public_origin is None or not monitor_address.is_global):
         raise ValueError("Monitor memerlukan origin staging dan satu IP publik")
@@ -703,7 +713,7 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
         customer_origins = {public_origin, *customer_alias_origins}
         if ipv4_edge_origin is not None:
             ipv4_edge_host = hosts[-1]
-        if not networks or any(network.prefixlen == 0 for network in networks):
+        if (not networks and not public_demo) or any(network.prefixlen == 0 for network in networks):
             raise ValueError("Staging memerlukan allowlist IP eksplisit, bukan seluruh internet")
     elif networks:
         raise ValueError("Allowlist IP memerlukan origin staging HTTPS")
@@ -967,7 +977,9 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
 
     @app.middleware("http")
     async def local_only(request, call_next):
-        if not request.client or request.client.host not in {"127.0.0.1", "::1"}:
+        trusted_proxy_request = bool(request.client and request.client.host in trusted_proxy_hosts)
+        if not request.client or (request.client.host not in {"127.0.0.1", "::1"} and
+                                  not trusted_proxy_request):
             return Response("Koneksi aplikasi harus melalui loopback", status_code=403)
         if len(request.headers.getlist("host")) != 1:
             return Response("Host tidak valid", status_code=403)
@@ -980,6 +992,8 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
             return Response("Metadata gateway IPv4 memerlukan hostname gateway yang dikonfigurasi", status_code=403)
         tunnel_request = public_host is not None and (
             request.headers["host"] == public_host or customer_alias or ipv4_edge_request)
+        if trusted_proxy_request and not tunnel_request:
+            return Response("Proxy tepercaya hanya boleh mengakses hostname tunnel yang dikonfigurasi", status_code=403)
         if tunnel_request:
             if customer_alias and not (
                     request.url.path == "/api/widgets"
@@ -1015,8 +1029,9 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
                                and address == monitor_address)
             if request.url.path == "/_monitor/health" and not monitor_request:
                 return Response("IP tidak diizinkan untuk monitor", status_code=403)
-            restricted = (agent_path(request.url.path) and not access.allows(address)
-                          if access else not any(address in network for network in networks))
+            restricted = (False if public_demo else
+                          (agent_path(request.url.path) and not access.allows(address)
+                           if access else not any(address in network for network in networks)))
             if access and monitor_address == address and not monitor_request:
                 return Response("IP monitor hanya boleh mengakses endpoint health", status_code=403)
             if not monitor_request and restricted:
@@ -1075,6 +1090,9 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
+        if public_demo:
+            response.headers["Referrer-Policy"] = "no-referrer"
+            response.headers["X-Robots-Tag"] = "noindex, nofollow"
         ancestors = getattr(request.state, "frame_ancestors", "'none'")
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; style-src 'self'; "
@@ -1306,9 +1324,18 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
             **({"owner_online": online(db, owner, chat["brand"]), "visitor": visitor} if private else {}),
         }
 
+    def page_response(filename):
+        path = ROOT / "static" / filename
+        if not public_demo:
+            return FileResponse(path)
+        content = path.read_text(encoding="utf-8")
+        content = content.replace("<body", '<body data-public-demo="true"', 1)
+        content = content.replace("</body>", '<script src="/static/demo-activity.js" defer></script></body>', 1)
+        return HTMLResponse(content)
+
     @app.get("/")
     def preview_page():
-        return FileResponse(ROOT / "static" / "preview.html")
+        return page_response("preview.html")
 
     @app.get("/_internal/media-health")
     def media_health(request: Request):
@@ -1342,7 +1369,7 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
         config = store.widget(widget_id)
         if config["embed_origins"]:
             request.state.frame_ancestors = "'self' " + " ".join(config["embed_origins"])
-        return FileResponse(ROOT / "static" / "customer.html")
+        return page_response("customer.html")
 
     @app.get("/chat/{widget_id}")
     def chat_page(widget_id: str, group: str | None = Query(default=None, max_length=64)):
@@ -1356,15 +1383,18 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
         marker = 'data-widget-open="false"'
         content = content.replace(marker, marker + ' data-chat-page="true" data-chat-group="' +
                                   html.escape(group or "", quote=True) + '"', 1)
+        if public_demo:
+            content = content.replace("<body", '<body data-public-demo="true"', 1)
+            content = content.replace("</body>", '<script src="/static/demo-activity.js" defer></script></body>', 1)
         return HTMLResponse(content)
 
     @app.get("/agent")
     def agent_page():
-        return FileResponse(ROOT / "static" / "agent.html")
+        return page_response("agent.html")
 
     @app.get("/static/{name}")
     def static(name: str):
-        if name not in {"app.css", "favicon.svg", "world-map.svg", "customer.js", "agent.js", "delivery.js", "chat-ui.js", "chat-interactions.js", "preview.js", "settings.js", "canned.js", "reports.js", "team.js", "workspace-tools.js", "widget-tools.js", "embed.js", "embed.css", "harness.js"}:
+        if name not in {"app.css", "favicon.svg", "world-map.svg", "customer.js", "agent.js", "delivery.js", "chat-ui.js", "chat-interactions.js", "preview.js", "settings.js", "canned.js", "reports.js", "team.js", "workspace-tools.js", "widget-tools.js", "embed.js", "embed.css", "harness.js", "demo-activity.js"}:
             fail(404, "Tidak ditemukan")
         return FileResponse(ROOT / "static" / name)
 
@@ -4157,6 +4187,8 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
         return {"event_id": event_id}
 
     async def upload(chat_id, request, is_agent):
+        if public_demo:
+            fail(403, "Lampiran dinonaktifkan di demo publik.")
         key = request_key(request)
         if request.headers.get("content-length", "").isdigit() and int(request.headers["content-length"]) > MAX_ATTACHMENT:
             fail(413, "Lampiran terlalu besar (maksimal 10 MB)")
