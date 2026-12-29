@@ -1,7 +1,8 @@
 """Setup dan start untuk docker compose (lihat DOCKER.md).
 
 `init` dijalankan sekali sebagai root: menyiapkan volume data, database lokasi IP, dan admin pertama.
-`serve` menjalankan aplikasi di loopback untuk cloudflared yang berbagi jaringan.
+`serve` menjalankan aplikasi di loopback untuk cloudflared yang berbagi jaringan,
+atau di jaringan Docker bila CHAT_TRUSTED_PROXY_IPS diisi (tunnel bersama).
 """
 import gzip
 import os
@@ -77,8 +78,10 @@ def serve():
     geoip = DATA / "dbip-city-lite.mmdb"
     if geoip.exists():
         os.environ.setdefault("CHAT_GEOIP_DATABASE", str(geoip))
-    # --no-proxy-headers: aplikasi memvalidasi header Cloudflare sendiri dan mensyaratkan peer loopback.
-    os.execvp("uvicorn", ["uvicorn", "app:app", "--host", "127.0.0.1", "--port", "8000",
+    # --no-proxy-headers: aplikasi memvalidasi header Cloudflare sendiri dan memeriksa IP peer asli.
+    # Di luar loopback hanya untuk tunnel bersama; aplikasi tetap menolak peer selain proxy tepercaya.
+    host = "0.0.0.0" if os.environ.get("CHAT_TRUSTED_PROXY_IPS") else "127.0.0.1"
+    os.execvp("uvicorn", ["uvicorn", "app:app", "--host", host, "--port", "8000",
                           "--no-proxy-headers"])
 
 

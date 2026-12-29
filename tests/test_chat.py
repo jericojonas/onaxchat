@@ -4071,6 +4071,26 @@ class TunnelTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, "allowlist"):
             create_app(self.path, public_origin=self.origin, public_customers=True)
 
+    async def test_trusted_proxy_only_reaches_public_hostname(self):
+        app = create_app(self.path, public_origin=self.origin, allowed_ips=self.allowed_ips,
+                         public_customers=True, trusted_proxy_ips=("172.30.0.2",))
+
+        async def status(peer, path="/api/widgets/group-a", base_url=self.origin, headers=None):
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app, client=(peer, 1234)), base_url=base_url,
+                headers=self.client.headers if headers is None else headers,
+            ) as client:
+                return (await client.get(path)).status_code
+
+        self.assertEqual(await status("172.30.0.2"), 200)
+        self.assertEqual(await status("172.30.0.9"), 403)
+        self.assertEqual(await status("172.30.0.2", "/agent", headers={
+            **self.client.headers, "cf-connecting-ip": "8.8.8.8"}), 403)
+        self.assertEqual(await status("172.30.0.2", "/agent", "http://localhost", headers={}), 403)
+        with self.assertRaisesRegex(ValueError, "Proxy tepercaya"):
+            create_app(self.path, public_origin=self.origin, allowed_ips=self.allowed_ips,
+                       trusted_proxy_ips=("8.8.8.8",))
+
     async def test_ipv4_edge_records_client_not_proxy_and_preserves_canonical_ingress(self):
         origin = "https://ipv4.example.test"
         app = create_app(self.path, public_origin=self.origin, allowed_ips=self.allowed_ips,

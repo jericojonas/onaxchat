@@ -4,6 +4,8 @@ Kebutuhan: server Linux dengan Docker Compose v2.21 atau lebih baru, serta domai
 
 ## 1. Buat tunnel
 
+Jika server sudah menjalankan `cloudflared` di Docker, lewati langkah ini dan lihat [Memakai tunnel yang sudah ada](#memakai-tunnel-yang-sudah-ada).
+
 Di Cloudflare Zero Trust, buka **Networks > Tunnels**, buat tunnel baru (tipe Cloudflared), lalu salin tokennya. Tambahkan **Public Hostname** pada tunnel tersebut:
 
 | Kolom | Isi |
@@ -39,6 +41,26 @@ docker compose exec app rm data/initial-admin-password.txt
 ```
 
 Halaman chat pelanggan dan kode pemasangan widget tersedia dari dashboard.
+
+## Memakai tunnel yang sudah ada
+
+Buat jaringan khusus yang hanya berisi `cloudflared` dan aplikasi ini, lalu sambungkan kontainer `cloudflared` Anda (ganti `nama-cloudflared`). Jangan sambungkan kontainer lain ke jaringan ini. Jika subnet sudah terpakai, pilih subnet lain dan isi `CHAT_EDGE_APP_IP` serta `CHAT_TRUSTED_PROXY_IPS` sesuai subnet tersebut.
+
+```bash
+docker network create --subnet 172.30.0.0/24 onaxchat-edge
+docker network connect --ip 172.30.0.2 onaxchat-edge nama-cloudflared
+```
+
+Di `.env`, biarkan `TUNNEL_TOKEN` kosong dan isi:
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.shared-tunnel.yml
+CHAT_TRUSTED_PROXY_IPS=172.30.0.2
+```
+
+Jalankan `docker compose up -d --build`, lalu tambahkan **Public Hostname** pada tunnel Anda dengan service `HTTP` → `onaxchat-livechat:8000`. Jika tunnel memiliki aturan wildcard (`*.domain`), letakkan hostname ini di atasnya.
+
+Aplikasi hanya menerima koneksi dari IP `cloudflared` tersebut, dan hanya untuk hostname publik. Jika kontainer `cloudflared` dibuat ulang, jalankan lagi `docker network connect` di atas.
 
 ## Operasional
 

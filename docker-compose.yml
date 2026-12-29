@@ -57,7 +57,8 @@ services:
     command: ["tunnel", "--no-autoupdate", "run"]
     network_mode: "service:net"
     environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?isi TUNNEL_TOKEN di .env}
+      # Tidak diwajibkan di sini agar docker-compose.shared-tunnel.yml bisa dipakai tanpa token.
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
     restart: unless-stopped
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

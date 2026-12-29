@@ -1,0 +1,21 @@
+# Memakai cloudflared yang sudah ada di server, bukan sidecar sendiri (lihat DOCKER.md).
+# Aktifkan lewat .env: COMPOSE_FILE=docker-compose.yml:docker-compose.shared-tunnel.yml
+services:
+  net:
+    networks:
+      default:
+      edge:
+        ipv4_address: ${CHAT_EDGE_APP_IP:-172.30.0.3}
+        aliases: [onaxchat-livechat]
+
+  app:
+    environment:
+      CHAT_TRUSTED_PROXY_IPS: ${CHAT_TRUSTED_PROXY_IPS:?isi IP cloudflared pada jaringan edge di .env}
+
+  cloudflared:
+    profiles: ["own-tunnel"]
+
+networks:
+  edge:
+    name: onaxchat-edge
+    external: true

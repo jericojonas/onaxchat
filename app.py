@@ -632,7 +632,7 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
                customer_alias_origins: tuple[str, ...] = (),
                monitor_ip: str | None = None, monitor_backup_marker: Path | None = None,
                access_cloudflare: Cloudflare | None = None, office_issuer_key: str | None = None,
-               public_customers: bool = False,
+               public_customers: bool = False, trusted_proxy_ips: tuple[str, ...] = (),
                ipv4_edge_origin: str | None = None, ipv4_edge_key: str = "",
                knowledge_enabled: bool = False, knowledge_source: Path | None = None,
                knowledge_document_enabled: bool = False,
@@ -712,6 +712,10 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
         raise ValueError("Alias pelanggan memerlukan origin publik HTTPS")
     elif public_customers:
         raise ValueError("Chat pelanggan publik memerlukan origin publik HTTPS")
+    trusted_proxies = {ip_address(value) for value in trusted_proxy_ips}
+    if trusted_proxies and (public_origin is None or any(proxy.is_global for proxy in trusted_proxies)):
+        raise ValueError("Proxy tepercaya memerlukan origin publik dan IP jaringan privat")
+    proxy_hosts = {str(proxy) for proxy in trusted_proxies}
     geoip_path = os.environ.get("CHAT_GEOIP_DATABASE")
     geolocator = GeoLocator(Path(geoip_path) if geoip_path else None)
     store = Store(path, postgres_config=postgres_config, knowledge_enabled=knowledge_enabled,
@@ -970,7 +974,8 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
 
     @app.middleware("http")
     async def local_only(request, call_next):
-        if not request.client or request.client.host not in {"127.0.0.1", "::1"}:
+        from_proxy = bool(request.client) and request.client.host in proxy_hosts
+        if not from_proxy and (not request.client or request.client.host not in {"127.0.0.1", "::1"}):
             return Response("Koneksi aplikasi harus melalui loopback", status_code=403)
         if len(request.headers.getlist("host")) != 1:
             return Response("Host tidak valid", status_code=403)
@@ -983,6 +988,9 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
             return Response("Metadata gateway IPv4 memerlukan hostname gateway yang dikonfigurasi", status_code=403)
         tunnel_request = public_host is not None and (
             request.headers["host"] == public_host or customer_alias or ipv4_edge_request)
+        # Proxy tidak boleh memakai jalur lokal (Host: localhost), yang melewati allowlist.
+        if from_proxy and not tunnel_request:
+            return Response("Proxy hanya boleh mengakses hostname publik", status_code=403)
         if tunnel_request:
             if customer_alias and not (
                     request.url.path == "/api/widgets"
@@ -4276,6 +4284,8 @@ app = create_app(
     knowledge_source_family=os.environ.get("CHAT_KNOWLEDGE_SOURCE_FAMILY") or None,
     public_origin=os.environ.get("CHAT_PUBLIC_ORIGIN"),
     public_customers=os.environ.get("CHAT_PUBLIC_CUSTOMERS") == "1",
+    trusted_proxy_ips=tuple(value.strip() for value in os.environ["CHAT_TRUSTED_PROXY_IPS"].split(","))
+    if os.environ.get("CHAT_TRUSTED_PROXY_IPS") else (),
     ipv4_edge_origin=os.environ.get("CHAT_IPV4_EDGE_ORIGIN"),
     ipv4_edge_key=os.environ.get("CHAT_IPV4_EDGE_KEY", ""),
     customer_alias_origins=tuple(value.strip() for value in os.environ["CHAT_CUSTOMER_ALIAS_ORIGINS"].split(","))
