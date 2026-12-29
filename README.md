@@ -87,6 +87,16 @@ uvicorn app:app --host 127.0.0.1 --port 8000
 
 Buka `http://127.0.0.1:8000/agent` dan masuk dengan akun admin yang dibuat. Data SQLite lokal dibuat di direktori `data/`.
 
+### Lupa password
+
+Admin lain dapat mereset password lewat menu **Tim**. Jika tidak ada admin lain, jalankan di server:
+
+```bash
+python manage.py reset-password --name NAMA_AKUN
+```
+
+Untuk instalasi Docker, lihat [Lupa password di DOCKER.md](DOCKER.md#lupa-password).
+
 ### Menghubungkan widget ke situs
 
 Setelah membuat widget di pengaturan agent, OnaxChat menyediakan URL pratinjau dan snippet embed. Contoh bentuk snippet:

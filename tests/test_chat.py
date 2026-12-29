@@ -840,6 +840,17 @@ class ChatTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(token)
         self.assertIsNotNone(store.login("Agen A", "password-baru-untuk-uji"))
 
+    async def test_operator_password_recovery_clears_sessions_and_login_block(self):
+        store = self.app.state.store
+        token = store.login("Agen A", "password-ujian-a")
+        for _ in range(5):
+            store.login("Agen A", "tebakan-yang-salah")
+        store.recover_agent_password("agen a", "password-pulih-baru")
+        self.assertIsNone(store.agent(token))
+        self.assertIsNotNone(store.login("Agen A", "password-pulih-baru"))
+        with self.assertRaises(LookupError):
+            store.recover_agent_password("tidak-ada", "password-pulih-baru")
+
     async def test_agent_changes_own_password_and_drops_other_sessions_only(self):
         other = httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app, client=("127.0.0.1", 1234)),
                                   base_url="http://127.0.0.1:8890")

@@ -1028,6 +1028,36 @@ class Store:
                            (time.time(), agent_id))
         return preserve_ai
 
+    def login_account_names(self):
+        with self.connect() as db:
+            return [row["name"] for row in db.execute(
+                "SELECT name FROM agents WHERE role IN ('agent','admin') ORDER BY name")]
+
+    def recover_agent_password(self, name, password):
+        """Pemulihan oleh operator server (manage.py), termasuk untuk satu-satunya admin."""
+        if not 12 <= len(password) <= 256:
+            raise ValueError("Password harus 12-256 karakter.")
+        salt = secrets.token_bytes(16)
+        hashed = password_hash(password, salt)
+        with self.connect() as db:
+            db.begin_write()
+            agent = db.execute("SELECT id,name,role,ai_identity,suspended FROM agents "
+                               "WHERE ascii_lower(name)=ascii_lower(?)", (name,)).fetchone()
+            if not agent or agent["role"] not in {"agent", "admin"}:
+                raise LookupError("Akun tidak ditemukan.")
+            if self._is_knowledge_owner(db, agent["id"]):
+                raise PermissionError("Gunakan perintah recover-knowledge-owner untuk akun ini.")
+            db.execute("UPDATE agents SET salt=?, password_hash=?, security_version=security_version+1 WHERE id=?",
+                       (salt, hashed, agent["id"]))
+            db.execute("DELETE FROM sessions WHERE agent_id=?", (agent["id"],))
+            db.execute("DELETE FROM login_attempts WHERE name=?", (agent["name"].casefold(),))
+            if not (agent["role"] == "admin" and agent["ai_identity"]):
+                db.execute("UPDATE agents SET accepting=0 WHERE id=?", (agent["id"],))
+                db.execute("DELETE FROM machine_presence WHERE agent_id=?", (agent["id"],))
+                db.execute("UPDATE machine_tokens SET revoked_at=? WHERE agent_id=? AND revoked_at IS NULL",
+                           (time.time(), agent["id"]))
+        return bool(agent["suspended"])
+
     def change_own_password(self, token, password):
         """Ganti password akun yang sedang login; sesi lain dicabut, sesi ini tetap."""
         if not 12 <= len(password) <= 256:

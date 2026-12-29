@@ -42,6 +42,17 @@ docker compose exec app rm data/initial-admin-password.txt
 
 Halaman chat pelanggan dan kode pemasangan widget tersedia dari dashboard.
 
+## Lupa password
+
+- **Agen, atau admin yang punya rekan admin:** minta admin lain membuka menu **Tim**, pilih akun, lalu **··· > Reset password agen**.
+- **Satu-satunya admin:** jalankan di server, dari folder instalasi:
+
+```bash
+docker compose exec app python manage.py reset-password --name admin
+```
+
+Ganti `admin` dengan nama akun Anda (huruf besar/kecil bebas). Jika nama salah, daftar akun ditampilkan. Ketik password baru dua kali (minimal 12 karakter; tidak tampil saat diketik). Semua sesi akun tersebut keluar, blokir percobaan login akun dihapus, dan **Menerima chat** perlu diaktifkan lagi. Data chat tidak berubah.
+
 ## Memakai tunnel yang sudah ada
 
 Buat jaringan khusus yang hanya berisi `cloudflared` dan aplikasi ini, lalu sambungkan kontainer `cloudflared` Anda (ganti `nama-cloudflared`). Jangan sambungkan kontainer lain ke jaringan ini. Jika subnet sudah terpakai, pilih subnet lain dan isi `CHAT_EDGE_APP_IP` serta `CHAT_TRUSTED_PROXY_IPS` sesuai subnet tersebut.

@@ -17,7 +17,7 @@ from database import DATABASE_ERRORS
 def main():
     parser = argparse.ArgumentParser(description="Pengelolaan OnaxChat lokal")
     parser.add_argument("command", choices=[
-        "create-agent", "configure-agent", "backup", "issue-machine-token", "revoke-machine-token",
+        "create-agent", "reset-password", "configure-agent", "backup", "issue-machine-token", "revoke-machine-token",
         "import-roster", "set-ai-identity", "renew-employee-token", "sync-trusted-domains",
         "configure-knowledge-owner", "recover-knowledge-owner", "seed-knowledge-document"])
     parser.add_argument("--database", type=Path, default=Path(__file__).parent / "data" / "chat.sqlite3")
@@ -87,6 +87,21 @@ def main():
         except ValueError as exc:
             raise SystemExit(str(exc)) from exc
         print("Akun agen dibuat.")
+    elif args.command == "reset-password":
+        names = store.login_account_names()
+        match = next((name for name in names if args.name and name.lower() == args.name.lower()), None)
+        if match is None:
+            raise SystemExit("Isi --name dengan salah satu akun: " + (", ".join(names) or "(belum ada akun)"))
+        password = getpass.getpass(f"Password baru untuk {match}: ")
+        if password != getpass.getpass("Ulangi password: "):
+            raise SystemExit("Password tidak sama; akun tidak diubah.")
+        try:
+            suspended = store.recover_agent_password(match, password)
+        except (ValueError, LookupError, PermissionError) as exc:
+            raise SystemExit(str(exc)) from exc
+        print("Password diperbarui; semua sesi akun ini dikeluarkan.")
+        if suspended:
+            print("Perhatian: akun ini sedang di-suspend sehingga belum bisa login.")
     elif args.command == "configure-agent":
         if not args.name:
             parser.error("configure-agent memerlukan --name")

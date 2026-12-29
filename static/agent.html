@@ -21,6 +21,11 @@
       <label for="password">Password</label><input id="password" type="password" required autocomplete="current-password">
       <button id="login-submit" class="primary wide" type="submit">Masuk ke workspace</button>
     </form>
+    <details class="muted">
+      <summary>Lupa password?</summary>
+      <p>Minta admin lain mereset lewat menu <strong>Tim</strong>. Jika tidak ada, operator server dapat menjalankan:</p>
+      <p><code>docker compose exec app python manage.py reset-password --name NAMA_AKUN</code></p>
+    </details>
     <p id="login-notice" class="local-notice" role="status"></p>
   </section>
 </main>
