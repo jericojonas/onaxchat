@@ -256,6 +256,7 @@ function resetSession() {
   Settings.clear(); $('nav-settings').hidden = true; $('nav-automate').hidden = true;
   if ($('nav-extension')) $('nav-extension').hidden = true;
   $('agent-profile').open = false; $('account-details').open = false;
+  if ($('own-password-dialog')?.open) $('own-password-dialog').close();
   $('profile-toggle').classList.remove('accepting');
   $('profile-toggle').title = 'Profil dan status agen';
   $('profile-toggle').setAttribute('aria-label', 'Profil dan status agen');
@@ -1225,6 +1226,34 @@ $('login-form').addEventListener('submit', async event => {
     $('login-submit').disabled = false; $('login-submit').textContent = 'Masuk ke workspace';
     $('login-form').removeAttribute('aria-busy'); $('name').readOnly = false; $('password').readOnly = false;
   }
+});
+function clearOwnPassword() {
+  $('own-password-form').reset();
+  $('own-password-error').textContent = ''; $('own-password-done').textContent = '';
+}
+$('open-own-password').addEventListener('click', () => {
+  clearOwnPassword(); $('agent-profile').open = false; $('own-password-dialog').showModal();
+});
+$('own-password-cancel').addEventListener('click', () => $('own-password-dialog').close());
+$('own-password-dialog').addEventListener('close', clearOwnPassword);
+$('own-password-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if ($('own-password-submit').disabled) return;
+  const password = $('own-password-new').value;
+  $('own-password-error').textContent = ''; $('own-password-done').textContent = '';
+  if (password !== $('own-password-confirm').value) {
+    $('own-password-error').textContent = 'Password baru dan ulangannya tidak sama.';
+    return;
+  }
+  $('own-password-submit').disabled = true;
+  try {
+    await request('/api/agent/password', {method: 'PUT', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({current_password: $('own-password-current').value, password})});
+    $('own-password-form').reset();
+    $('own-password-done').textContent = 'Password sudah diganti.';
+  }
+  catch (error) { $('own-password-error').textContent = error.message; }
+  finally { $('own-password-submit').disabled = false; }
 });
 $('logout').addEventListener('click', async () => {
   try { await post('/api/agent/logout', {}); resetSession(); me = null; $('dashboard').hidden = true; $('login').hidden = false; }

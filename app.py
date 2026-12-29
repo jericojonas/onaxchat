@@ -177,6 +177,10 @@ class AgentPassword(BaseModel):
     password: str = Field(min_length=12, max_length=256)
 
 
+class OwnPassword(AgentPassword):
+    current_password: str = Field(min_length=1, max_length=256)
+
+
 class AgentRole(BaseModel):
     model_config = ConfigDict(extra="forbid")
     role: Literal["agent", "admin"]
@@ -2791,6 +2795,25 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
             fail(401, "Nama atau password salah")
         response.set_cookie("agent_session", token, httponly=True, samesite="strict",
                             secure=request.url.scheme == "https", max_age=8 * 3600, path="/")
+        return {"ok": True}
+
+    @app.put("/api/agent/password")
+    def change_password(body: OwnPassword, request: Request):
+        user = agent(request)
+        # Lewat login() agar tebakan password lama kena batas percobaan yang sama.
+        try:
+            verified = store.login(user["login_name"], body.current_password, request.client.host)
+        except LoginLimited as exc:
+            raise HTTPException(429, str(exc), headers={"Retry-After": "900"}) from exc
+        # Bukan 401: dashboard menganggap 401 sebagai sesi berakhir.
+        if not verified:
+            fail(403, "Password lama salah")
+        if body.password == body.current_password:
+            fail(422, "Password baru harus berbeda dari password lama")
+        try:
+            store.change_own_password(request.cookies["agent_session"], body.password)
+        except PermissionError as exc:
+            fail(401, str(exc))
         return {"ok": True}
 
     @app.post("/api/agent/logout")

@@ -840,6 +840,34 @@ class ChatTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(token)
         self.assertIsNotNone(store.login("Agen A", "password-baru-untuk-uji"))
 
+    async def test_agent_changes_own_password_and_drops_other_sessions_only(self):
+        other = httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app, client=("127.0.0.1", 1234)),
+                                  base_url="http://127.0.0.1:8890")
+        self.addAsyncCleanup(other.aclose)
+        credentials = {"name": "Agen A", "password": "password-ujian-a"}
+        for client in (self.first, other):
+            self.assertEqual((await client.post("/api/agent/login", headers=self.headers,
+                                                json=credentials)).status_code, 200)
+
+        async def change(current, new):
+            return await self.first.put("/api/agent/password", headers=self.headers,
+                                        json={"current_password": current, "password": new})
+
+        self.assertEqual((await change("salah", "password-baru-aman")).status_code, 403)
+        self.assertEqual((await change("password-ujian-a", "pendek")).status_code, 422)
+        self.assertEqual((await change("password-ujian-a", "password-ujian-a")).status_code, 422)
+        self.assertEqual((await other.get("/api/agent/me")).status_code, 200)
+        self.assertEqual((await change("password-ujian-a", "password-baru-aman")).status_code, 200)
+        self.assertEqual((await self.first.get("/api/agent/me")).status_code, 200)
+        self.assertEqual((await other.get("/api/agent/me")).status_code, 401)
+        self.assertEqual((await other.post("/api/agent/login", headers=self.headers,
+                                           json=credentials)).status_code, 401)
+        self.assertEqual((await other.post("/api/agent/login", headers=self.headers, json={
+            **credentials, "password": "password-baru-aman"})).status_code, 200)
+        for _ in range(5):
+            await change("salah", "password-lain-aman")
+        self.assertEqual((await change("password-baru-aman", "password-lain-aman")).status_code, 429)
+
     async def test_admin_resets_agent_password_but_not_self_or_bot(self):
         admin = await self.extra_agent("Admin Reset", role="admin")
         bot = await self.extra_agent("Bot Reset", role="bot", groups=["group-a"])

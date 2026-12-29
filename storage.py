@@ -1028,6 +1028,23 @@ class Store:
                            (time.time(), agent_id))
         return preserve_ai
 
+    def change_own_password(self, token, password):
+        """Ganti password akun yang sedang login; sesi lain dicabut, sesi ini tetap."""
+        if not 12 <= len(password) <= 256:
+            raise ValueError("Password harus 12-256 karakter.")
+        salt = secrets.token_bytes(16)
+        hashed = password_hash(password, salt)
+        with self.connect() as db:
+            db.begin_write()
+            session = db.execute("SELECT agent_id FROM sessions WHERE token_hash=? AND expires>?",
+                                 (digest(token), time.time())).fetchone()
+            if not session:
+                raise PermissionError("Sesi sudah berakhir; login kembali.")
+            db.execute("UPDATE agents SET salt=?, password_hash=?, security_version=security_version+1 WHERE id=?",
+                       (salt, hashed, session["agent_id"]))
+            db.execute("DELETE FROM sessions WHERE agent_id=? AND token_hash<>?",
+                       (session["agent_id"], digest(token)))
+
     def _is_knowledge_owner(self, db, agent_id):
         if self.postgres_config is not None:
             exists = db.execute("SELECT to_regclass('employee_knowledge_settings') IS NOT NULL").fetchone()[0]

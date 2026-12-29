@@ -34,7 +34,7 @@ Jika `CHAT_ADMIN_PASSWORD` dikosongkan, lihat password awal:
 docker compose exec app cat data/initial-admin-password.txt
 ```
 
-Buka `https://hostname-anda/agent` dan login. Aktifkan **Menerima chat** di menu profil (pojok kiri bawah) agar chat masuk ditugaskan kepada Anda. Simpan password di pengelola password, lalu hapus file tersebut:
+Buka `https://hostname-anda/agent` dan login. Aktifkan **Menerima chat** di menu profil (pojok kiri bawah) agar chat masuk ditugaskan kepada Anda. Password sendiri dapat diganti lewat **Ganti password** di menu yang sama. Simpan password di pengelola password, lalu hapus file tersebut:
 
 ```bash
 docker compose exec app rm data/initial-admin-password.txt
