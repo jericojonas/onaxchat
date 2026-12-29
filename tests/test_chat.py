@@ -4056,6 +4056,21 @@ class TunnelTests(unittest.IsolatedAsyncioTestCase):
         )
         self.addAsyncCleanup(self.client.aclose)
 
+    async def test_public_customers_keeps_agent_routes_on_allowlist(self):
+        app = create_app(self.path, public_origin=self.origin, allowed_ips=self.allowed_ips,
+                         public_customers=True)
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app, client=("127.0.0.1", 1234)),
+            base_url=self.origin, headers={**self.client.headers, "cf-connecting-ip": "8.8.8.8"},
+        ) as visitor:
+            self.assertEqual((await visitor.get("/api/widgets/group-a")).status_code, 200)
+            self.assertEqual((await visitor.get("/")).headers["location"], "/chat/general")
+            for path in ("/agent", "/api/agent/me", "/api/admin/agents"):
+                self.assertEqual((await visitor.get(path)).status_code, 403, path)
+        self.assertEqual((await self.client.get("/agent")).status_code, 200)
+        with self.assertRaisesRegex(ValueError, "allowlist"):
+            create_app(self.path, public_origin=self.origin, public_customers=True)
+
     async def test_ipv4_edge_records_client_not_proxy_and_preserves_canonical_ingress(self):
         origin = "https://ipv4.example.test"
         app = create_app(self.path, public_origin=self.origin, allowed_ips=self.allowed_ips,

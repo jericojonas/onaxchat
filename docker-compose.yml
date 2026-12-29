@@ -1,0 +1,72 @@
+name: onaxchat
+
+x-app: &app
+  image: onaxchat:latest
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  # Sekali jalan: volume data, database lokasi IP, dan admin pertama.
+  init:
+    build: .
+    image: onaxchat:latest
+    user: root
+    command: ["python", "docker_setup.py", "init"]
+    environment:
+      CHAT_ADMIN_NAME: ${CHAT_ADMIN_NAME:-admin}
+      CHAT_ADMIN_PASSWORD: ${CHAT_ADMIN_PASSWORD:-}
+    volumes:
+      - data:/app/data
+
+  # Pemegang jaringan bersama, supaya app dan cloudflared bisa restart tanpa saling memutus.
+  net:
+    <<: *app
+    command: ["sleep", "infinity"]
+    init: true
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  app:
+    <<: *app
+    network_mode: "service:net"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      net:
+        condition: service_started
+        restart: true
+    environment:
+      CHAT_PUBLIC_ORIGIN: ${CHAT_PUBLIC_ORIGIN:?isi CHAT_PUBLIC_ORIGIN di .env}
+      CHAT_ALLOWED_IPS: ${CHAT_ALLOWED_IPS:?isi CHAT_ALLOWED_IPS di .env}
+      CHAT_PUBLIC_CUSTOMERS: "1"
+    volumes:
+      - data:/app/data
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/static/favicon.svg', timeout=5)"]
+      interval: 30s
+      start_period: 20s
+      start_interval: 2s
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel", "--no-autoupdate", "run"]
+    network_mode: "service:net"
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?isi TUNNEL_TOKEN di .env}
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      app:
+        condition: service_healthy
+      net:
+        condition: service_started
+        restart: true
+
+volumes:
+  data:

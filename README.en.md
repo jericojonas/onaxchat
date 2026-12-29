@@ -118,7 +118,7 @@ CI uses Python 3.11 and Node.js 20.
 - OnaxChat charges no per-agent license fee and includes no API usage credits. Server, domain, backup, and AI provider costs are the operator's responsibility.
 - Customer satisfaction surveys/ratings are not available yet.
 - The provided embed loader does not yet support touch/mobile browsers; see the integration notes above.
-- Generic production deployment packages are not included in this repository. Operators must configure TLS, a reverse proxy, backups, monitoring, and server hardening for their environment.
+- A single-server [Docker Compose package with Cloudflare Tunnel](DOCKER.md) (Indonesian) is included. Scheduled backups, monitoring, and server hardening remain the operator's responsibility.
 - Do not publish credentials or customer data. Use HTTPS for network-accessible deployments and review your provider's privacy policy before enabling external AI.
 
 ## Contributing

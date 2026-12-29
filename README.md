@@ -118,7 +118,7 @@ CI menggunakan Python 3.11 dan Node.js 20.
 - Tidak ada biaya lisensi per agen dari OnaxChat dan tidak ada kredit penggunaan API yang disertakan. Biaya server, domain, backup, dan provider AI menjadi tanggung jawab operator.
 - Survei/penilaian kepuasan pelanggan belum tersedia.
 - Loader embed yang disediakan belum mendukung browser sentuh/mobile; lihat petunjuk integrasi di atas.
-- Paket deployment produksi generik tidak disertakan dalam repositori ini. Operator perlu menyiapkan TLS, reverse proxy, backup, monitoring, dan pengamanan server sesuai lingkungannya.
+- Tersedia paket [Docker Compose dengan Cloudflare Tunnel](DOCKER.md) untuk satu server. Backup terjadwal, monitoring, dan pengamanan server tetap tanggung jawab operator.
 - Jangan publikasikan kredensial atau data pelanggan. Gunakan HTTPS untuk deployment yang dapat diakses melalui jaringan dan tinjau kebijakan privasi provider sebelum mengaktifkan AI eksternal.
 
 ## Kontribusi

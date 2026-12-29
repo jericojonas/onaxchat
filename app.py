@@ -23,7 +23,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from pg8000.dbapi import InterfaceError
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 from starlette.concurrency import run_in_threadpool
@@ -632,6 +632,7 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
                customer_alias_origins: tuple[str, ...] = (),
                monitor_ip: str | None = None, monitor_backup_marker: Path | None = None,
                access_cloudflare: Cloudflare | None = None, office_issuer_key: str | None = None,
+               public_customers: bool = False,
                ipv4_edge_origin: str | None = None, ipv4_edge_key: str = "",
                knowledge_enabled: bool = False, knowledge_source: Path | None = None,
                knowledge_document_enabled: bool = False,
@@ -709,6 +710,8 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
         raise ValueError("Allowlist IP memerlukan origin staging HTTPS")
     elif customer_alias_origins:
         raise ValueError("Alias pelanggan memerlukan origin publik HTTPS")
+    elif public_customers:
+        raise ValueError("Chat pelanggan publik memerlukan origin publik HTTPS")
     geoip_path = os.environ.get("CHAT_GEOIP_DATABASE")
     geolocator = GeoLocator(Path(geoip_path) if geoip_path else None)
     store = Store(path, postgres_config=postgres_config, knowledge_enabled=knowledge_enabled,
@@ -1015,8 +1018,12 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
                                and address == monitor_address)
             if request.url.path == "/_monitor/health" and not monitor_request:
                 return Response("IP tidak diizinkan untuk monitor", status_code=403)
-            restricted = (agent_path(request.url.path) and not access.allows(address)
-                          if access else not any(address in network for network in networks))
+            if access:
+                restricted = agent_path(request.url.path) and not access.allows(address)
+            else:
+                # public_customers: allowlist hanya menjaga workspace agen dan API admin.
+                restricted = ((not public_customers or agent_path(request.url.path))
+                              and not any(address in network for network in networks))
             if access and monitor_address == address and not monitor_request:
                 return Response("IP monitor hanya boleh mengakses endpoint health", status_code=403)
             if not monitor_request and restricted:
@@ -1308,6 +1315,9 @@ def create_app(path, *, public_origin: str | None = None, allowed_ips: tuple[str
 
     @app.get("/")
     def preview_page():
+        # Katalog uji widget tidak untuk pengunjung produksi.
+        if public_customers:
+            return RedirectResponse("/chat/general")
         return FileResponse(ROOT / "static" / "preview.html")
 
     @app.get("/_internal/media-health")
@@ -4265,6 +4275,7 @@ app = create_app(
     knowledge_source=Path(os.environ["CHAT_KNOWLEDGE_SOURCE"]) if os.environ.get("CHAT_KNOWLEDGE_SOURCE") else None,
     knowledge_source_family=os.environ.get("CHAT_KNOWLEDGE_SOURCE_FAMILY") or None,
     public_origin=os.environ.get("CHAT_PUBLIC_ORIGIN"),
+    public_customers=os.environ.get("CHAT_PUBLIC_CUSTOMERS") == "1",
     ipv4_edge_origin=os.environ.get("CHAT_IPV4_EDGE_ORIGIN"),
     ipv4_edge_key=os.environ.get("CHAT_IPV4_EDGE_KEY", ""),
     customer_alias_origins=tuple(value.strip() for value in os.environ["CHAT_CUSTOMER_ALIAS_ORIGINS"].split(","))
